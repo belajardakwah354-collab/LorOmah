@@ -35,6 +35,8 @@ window.LorOmahPeople = (function () {
       km2W:        { pos: [2.30, F2, -0.78],  face: -Math.PI / 2 },
       km2H:        { pos: [1.72, F2, -1.45],  face: 0 },
       bedroomFold: { pos: [1.05, F2, -0.35],  face: -Math.PI / 2 },
+      km2Shower:   { pos: [2.18, F2, -1.28],  face: 0 },
+      km1Shower:   { pos: [2.10, F1, -1.28],  face: 0 },
       bedW: { pos: [1.02, F2, 0.30], face: -Math.PI / 2, lie: [1.45, F2 + 0.50, -0.02] },
       bedH: { pos: [1.02, F2, 1.05], face: -Math.PI / 2, lie: [2.15, F2 + 0.50, -0.02] }
     };
@@ -59,15 +61,27 @@ window.LorOmahPeople = (function () {
       addBox(g, 0.34, 0.52, 0.20, shirt, 0, 0.82, 0, false);
       const head = new THREE.Group(); head.position.set(0, 1.12, 0); g.add(head);
       const skull = new THREE.Mesh(new THREE.SphereGeometry(0.115, 14, 12), skin); skull.position.y = 0.10; head.add(skull);
-      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 10), hairM); hair.position.set(0, 0.145, 0.018); hair.scale.set(1, 0.72, 1); head.add(hair);
-      if (cfg.skirt) { const bun = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), hairM); bun.position.set(0, 0.16, 0.10); head.add(bun); }
+      let hijabMat = null;
+      if (cfg.hijab) {
+        // HIJAB: menutup rambut, leher, dan dada atas — menggantikan rambut & sanggul
+        hijabMat = new THREE.MeshStandardMaterial({ color: cfg.hijab, roughness: 0.9 });
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.128, 14, 12), hijabMat);
+        cap.position.set(0, 0.115, 0.012); cap.scale.set(1, 1.02, 1); head.add(cap);
+        const drape = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.20, 0.26, 14, 1, true), hijabMat);
+        drape.position.set(0, -0.06, 0.01); head.add(drape);
+        const chest = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.30, 0.03), hijabMat);
+        chest.position.set(0, -0.22, -0.105); chest.rotation.x = 0.10; head.add(chest);
+      } else {
+        const hair = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 10), hairM); hair.position.set(0, 0.145, 0.018); hair.scale.set(1, 0.72, 1); head.add(hair);
+        if (cfg.skirt) { const bun = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), hairM); bun.position.set(0, 0.16, 0.10); head.add(bun); }
+      }
       function makeArm(side) {
         const pivot = new THREE.Group(); pivot.position.set(0.205 * side, 1.02, 0); g.add(pivot);
         addBox(pivot, 0.07, 0.44, 0.07, shirt, 0, -0.19, 0, false);
         const hand = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), skin); hand.position.set(0, -0.40, 0); pivot.add(hand);
         return pivot;
       }
-      return { group: g, head, armL: makeArm(-1), armR: makeArm(1), legL, legR };
+      return { group: g, head, armL: makeArm(-1), armR: makeArm(1), legL, legR, shirtMat: shirt, hijabMat };
     }
 
     function setSit(pp, sit) {
@@ -128,6 +142,20 @@ window.LorOmahPeople = (function () {
     const systems = [];
     let wifeSys = null;
 
+    // SET BAJU: pagi (05-16) & sore (17-04) — ganti 2x sehari, selalu sesudah mandi
+    const OUTFITS = {
+      Istri:  { pagi: { shirt: 0x0d9488, hijab: 0x0f766e }, sore: { shirt: 0x9f4b6e, hijab: 0xe7a6b7 } },
+      Suami:  { pagi: { shirt: 0x2563eb }, sore: { shirt: 0x166534 } }
+    };
+    function applyOutfit(sys, hourInt) {
+      const setName = (hourInt >= 5 && hourInt < 17) ? 'pagi' : 'sore';
+      if (sys.outfit === setName) return;
+      sys.outfit = setName;
+      const o = OUTFITS[sys.name][setName];
+      sys.pp.shirtMat.color.setHex(o.shirt);
+      if (sys.pp.hijabMat && o.hijab) sys.pp.hijabMat.color.setHex(o.hijab);
+    }
+
     function startTravel(sys, act, placeKey) {
       const place = PLACES[placeKey];
       const pp = sys.pp;
@@ -159,8 +187,24 @@ window.LorOmahPeople = (function () {
       }
     }
 
+    // Efek tetesan air shower: 12 titik air jatuh berulang di bilik kaca
+    const showerFx = [];
+    function makeShowerDrops(x, yTop, z, placeKey) {
+      const grp = new THREE.Group(); const drops = [];
+      const dm = new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.75 });
+      for (let i = 0; i < 12; i++) {
+        const d = new THREE.Mesh(new THREE.SphereGeometry(0.016, 6, 6), dm);
+        d.position.set(x + (Math.random() - 0.5) * 0.3, yTop - Math.random() * 1.5, z + (Math.random() - 0.5) * 0.3);
+        grp.add(d); drops.push({ m: d, off: Math.random() });
+      }
+      grp.visible = false; scene.add(grp);
+      showerFx.push({ grp, drops, yTop, placeKey });
+    }
+
     function buildPeople(startHour) {
-      const wife = makePerson({ shirt: 0x0d9488, pants: 0x334155, hair: 0x1f2937, skirt: true });
+      makeShowerDrops(2.18, F2 + 1.95, -1.32, 'km2Shower');
+      makeShowerDrops(2.10, F1 + 1.95, -1.32, 'km1Shower');
+      const wife = makePerson({ shirt: 0x0d9488, pants: 0x334155, hair: 0x1f2937, skirt: true, hijab: 0x0f766e });
       scene.add(wife.group);
       const pan = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.13, 0.07, 16), MAT.charcoalMetal);
       pan.position.set(-0.84, F1 + 0.93, -1.57); scene.add(pan);
@@ -187,6 +231,7 @@ window.LorOmahPeople = (function () {
         sys.hour = Math.floor(startHour) % 24;
         sys.pp.group.position.set(place.pos[0], place.pos[1], place.pos[2]);
         sys.pp.group.rotation.y = place.face;
+        applyOutfit(sys, sys.hour);
         sys.pendingAct = pair[0]; sys.pendingPlace = place; sys.placeKey = pair[1];
         arrive(sys);
       });
@@ -210,11 +255,15 @@ window.LorOmahPeople = (function () {
         pp.armR.rotation.x = 0.62 + Math.sin(pt * 1.6) * 0.18; // menyuap
         pp.armL.rotation.x = 0.30;
         pp.head.rotation.x = 0.12 + Math.sin(pt * 1.6) * 0.05; pp.head.rotation.y = 0;
+      } else if (act === 'shower') {
+        pp.armR.rotation.x = 2.55 + Math.sin(pt * 2.2) * 0.18; // tangan ke atas: keramas/guyur
+        pp.armL.rotation.x = 0.85 + Math.cos(pt * 2.2) * 0.15; // sabunan
+        pp.head.rotation.x = -0.12; pp.head.rotation.y = Math.sin(pt * 0.8) * 0.10;
       } else if (act === 'wash' || act === 'water') {
         pp.armR.rotation.x = 0.62 + Math.sin(pt * 3.2) * 0.10;
         pp.armL.rotation.x = 0.62 + Math.cos(pt * 3.2) * 0.10;
         pp.head.rotation.x = 0.18; pp.head.rotation.y = 0;
-      } else if (act === 'fold') {
+      } else if (act === 'fold' || act === 'serve') {
         pp.armR.rotation.x = 0.55 + Math.sin(pt * 1.8) * 0.22;
         pp.armL.rotation.x = 0.55 + Math.cos(pt * 1.8) * 0.22;
         pp.head.rotation.x = 0.10; pp.head.rotation.y = 0;
@@ -237,6 +286,7 @@ window.LorOmahPeople = (function () {
       for (const sys of systems) {
         if (sys.hour !== hourInt) {
           sys.hour = hourInt;
+          applyOutfit(sys, hourInt);
           const pair = entry[sys.who];
           startTravel(sys, pair[0], pair[1]);
         }
@@ -273,7 +323,7 @@ window.LorOmahPeople = (function () {
         for (const s2 of systems) {
           if (s2.mode !== 'act') continue;
           if (s2.actNow === 'cook') st.cooking = true;
-          else if (s2.actNow === 'wash') st.washing = true;
+          else if (s2.actNow === 'wash' || s2.actNow === 'shower') st.washing = true;
           else if (s2.actNow === 'water') st.watering = true;
           else if (s2.actNow === 'work') st.typing = true;
           else if (s2.actNow === 'eat') st.eating = true;
@@ -282,6 +332,15 @@ window.LorOmahPeople = (function () {
           else if (s2.actNow === 'sit' && (s2.placeKey === 'sofaW' || s2.placeKey === 'sofaH')) st.tv = true;
         }
         sfx.update(st);
+      }
+      // Efek air shower: nyala hanya di KM yang sedang dipakai mandi
+      for (const fx of showerFx) {
+        const on = systems.some((s2) => s2.mode === 'act' && s2.actNow === 'shower' && s2.placeKey === fx.placeKey);
+        fx.grp.visible = on;
+        if (on) for (const d of fx.drops) {
+          const cyc = (pt * 0.55 + d.off) % 1;
+          d.m.position.y = fx.yTop - cyc * 1.55;
+        }
       }
       // Uap panci hanya saat istri benar-benar masak
       const cooking = wifeSys && wifeSys.mode === 'act' && wifeSys.actNow === 'cook';

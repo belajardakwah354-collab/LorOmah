@@ -96,3 +96,13 @@ Cukup buka `index.html` di browser (butuh internet — Three.js & Tailwind dimua
   belakang gable disamakan dengan infill belakang (0.06 → 0.14) supaya sudut atap belakang rapat.
 - Sisanya lolos audit: dinding & sudut rapat, atap/dak/plafon tertutup, talang di sisi rendah
   atap (belakang), vent stack menembus di area dak terbuka, septic jauh dari resapan.
+
+## v8 — Istri berhijab, mandi 2x sehari, ganti baju 2x sehari (jadwal revisi disetujui Semut)
+
+- **Istri berhijab:** kerudung menutup rambut, leher, dan dada atas; dipakai terus.
+- **Mandi 2x sehari:** 05.00 berdua (istri KM 2, suami KM 1) dan sore (istri 16.00 KM 2,
+  suami 17.00 KM 1) — aksi 'shower' baru (tangan ke atas keramas) + efek tetesan air di bilik
+  shower yang dipakai + SFX air. Jam 06.00 suami kini menyiapkan meja makan.
+- **Ganti baju 2x sehari** sesudah mandi: set PAGI (05–16) istri gamis+hijab tosca, suami
+  kemeja biru; set SORE (17–04) istri gamis+hijab dusty pink, suami kaos hijau tua.
+  Warna material figur diganti otomatis mengikuti jam.
