@@ -162,3 +162,11 @@ Cukup buka `index.html` di browser (butuh internet — Three.js & Tailwind dimua
   daun pintu tidak menabrak mesin cuci di dalam.
 - Jalur jalan penghuni ke teras disesuaikan ke pintu baru; denah Lt.1 di blueprint
   ikut diperbarui (roster di barat, tanda PINTU DEPAN di pojok kanan).
+
+## v14 — Koreksi: pintu depan di pojok KIRI
+
+- Koreksi Semut: pintu depan di **pojok kiri** fasad (x −2,90..−2,00), bukan kanan.
+  Engsel di kusen timur lubang, daun membuka ke dalam; tetap pintu hidup.
+- Roster beton kembali ke posisi asal di timur (ventilasi ruang cuci); bekas lubang
+  pintu kanan & roster barat v13 ditutup jadi dinding solid; aksen batu pindah ke
+  segmen tengah-barat. Jalur penghuni ke teras & denah blueprint disesuaikan lagi.

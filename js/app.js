@@ -314,35 +314,37 @@
 
         // Front Wall (Cutaway)
         const f1Front = new THREE.Group();
-        addBox(f1Front, 0.94, H, T, MAT.wallExt, -2.39, Y0 + H / 2, 1.93, true);
-        addBox(f1Front, 0.96, H - 0.04, 0.04, MAT.wallStone, -2.42, Y0 + H / 2, 2.01, true);
-        // ROSTER BETON pindah ke BARAT (bekas posisi pintu lama) — Semut: pintu harus di pojok kanan
-        addBox(f1Front, 0.90, 0.85, T, MAT.wallExt, -1.47, Y0 + 0.425, 1.93, true);
-        addBox(f1Front, 0.90, H - 2.45, T, MAT.wallExt, -1.47, Y0 + 2.725, 1.93, true);
-        addBox(f1Front, 0.90, 0.13, T, MAT.wallExt, -1.47, Y0 + 2.39, 1.93, true);
-        for (let r = 0; r < 6; r++) {
-          for (let c = 0; c < 3; c++) {
-            addBox(f1Front, 0.22, 0.03, 0.12, MAT.rosterConcrete, -1.79 + c * 0.32, Y0 + 0.98 + r * 0.25, 1.93, false);
-            addBox(f1Front, 0.03, 0.22, 0.12, MAT.rosterConcrete, -1.79 + c * 0.32, Y0 + 0.98 + r * 0.25, 1.93, false);
-          }
-        }
+        // PINTU DEPAN di POJOK KIRI (x -2.90..-2.00) — koreksi Semut: kiri, bukan kanan
+        addBox(f1Front, 0.10, H, T, MAT.wallExt, -2.95, Y0 + H / 2, 1.93, true);
+        addBox(f1Front, 0.90, H - 2.22, T, MAT.wallExt, -2.45, Y0 + 2.61, 1.93, true);
+        // Pintu depan HIDUP: engsel di kusen timur lubang, daun ke barat, membuka ke dalam
+        const frontDoorPivot = new THREE.Group();
+        frontDoorPivot.position.set(-2.00, Y0, 1.93);
+        f1Front.add(frontDoorPivot);
+        addBox(frontDoorPivot, 0.82, 2.18, 0.055, MAT.teakWood, -0.41, 1.10, 0, true);
+        addBox(frontDoorPivot, 0.10, 0.03, 0.03, MAT.charcoalMetal, -0.74, 1.05, -0.05, false); // gagang
+        doorItems.push({ kind: 'swing', pivot: frontDoorPivot, center: [-2.45, 1.93], openAngle: -1.85, cur: 0, open: false });
+        // Aksen batu pindah ke segmen solid bekas roster barat (x -1.47)
+        addBox(f1Front, 0.96, H - 0.04, 0.04, MAT.wallStone, -1.47, Y0 + H / 2, 2.01, true);
+        // Segmen solid di bekas lubang pintu/roster lama (x -1.92..-1.02)
+        addBox(f1Front, 0.90, H, T, MAT.wallExt, -1.47, Y0 + H / 2, 1.93, true);
         // Dining Window
         addBox(f1Front, 0.26, H, T, MAT.wallExt, -0.89, Y0 + H / 2, 1.93, true);
         addBox(f1Front, 1.44, 0.65, T, MAT.wallExt, -0.04, Y0 + 0.325, 1.93, true);
         addBox(f1Front, 1.44, H - 2.22, T, MAT.wallExt, -0.04, Y0 + 2.61, 1.93, true);
         addBox(f1Front, 1.40, 1.50, 0.02, MAT.glass, -0.04, Y0 + 1.435, 1.93, false);
-        // PINTU DEPAN BARU di POJOK KANAN (x 1.90..2.80) — jalur jalan di sisi ini 1,3 m, posisi lain sempit (Semut)
+        // Roster Beton Ruang Cuci (kembali ke posisi asal di timur)
         addBox(f1Front, 0.28, H, T, MAT.wallExt, 0.82, Y0 + H / 2, 1.93, true);
-        addBox(f1Front, 0.94, H, T, MAT.wallExt, 1.43, Y0 + H / 2, 1.93, true);
-        addBox(f1Front, 0.90, H - 2.22, T, MAT.wallExt, 2.35, Y0 + 2.61, 1.93, true);
-        // Pintu depan HIDUP: engsel di kusen barat lubang baru, membuka ke dalam (sudut dibatasi 83° agar daun tidak menabrak mesin cuci)
-        const frontDoorPivot = new THREE.Group();
-        frontDoorPivot.position.set(1.90, Y0, 1.93);
-        f1Front.add(frontDoorPivot);
-        addBox(frontDoorPivot, 0.82, 2.18, 0.055, MAT.teakWood, 0.41, 1.10, 0, true);
-        addBox(frontDoorPivot, 0.10, 0.03, 0.03, MAT.charcoalMetal, 0.74, 1.05, -0.05, false); // gagang
-        doorItems.push({ kind: 'swing', pivot: frontDoorPivot, center: [2.35, 1.93], openAngle: 1.45, cur: 0, open: false });
-        addBox(f1Front, 0.20, H, T, MAT.wallExt, 2.90, Y0 + H / 2, 1.93, true);
+        addBox(f1Front, 1.80, 0.85, T, MAT.wallExt, 1.86, Y0 + 0.425, 1.93, true);
+        addBox(f1Front, 1.80, H - 2.45, T, MAT.wallExt, 1.86, Y0 + 2.725, 1.93, true);
+        addBox(f1Front, 0.18, H, T, MAT.wallExt, 2.85, Y0 + H / 2, 1.93, true);
+        addBox(f1Front, 1.80, 0.13, T, MAT.wallExt, 1.86, Y0 + 2.39, 1.93, true); // penutup slot di atas roster (audit bocor: celah tertutup)
+        for (let r = 0; r < 6; r++) {
+          for (let c = 0; c < 7; c++) {
+            addBox(f1Front, 0.22, 0.03, 0.12, MAT.rosterConcrete, 1.10 + c * 0.25, Y0 + 0.98 + r * 0.25, 1.93, false);
+            addBox(f1Front, 0.03, 0.22, 0.12, MAT.rosterConcrete, 1.10 + c * 0.25, Y0 + 0.98 + r * 0.25, 1.93, false);
+          }
+        }
         floor1Group.add(f1Front);
         cutawayHideMeshes.push(f1Front);
 
