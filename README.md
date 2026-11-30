@@ -52,3 +52,15 @@ Cukup buka `index.html` di browser (butuh internet — Three.js & Tailwind dimua
 
 - **Penghuni tidak diam lagi:** suami & istri punya rutinitas keliling rumah dengan animasi jalan (kaki berayun, lutut menekuk, tangan berayun, badan berbalik halus). Istri: masak → antar ke meja makan → cuci di laundry → **naik tangga** → santai di balkon → duduk di sofa → **turun tangga** → kembali masak. Suami: kerja di komputer → santai → ke KM → turun tangga → makan → bantu masak di dapur → naik tangga → kembali kerja. Uap panci hanya muncul saat istri benar-benar masak.
 - **Menu Desain Cetak Biru** di panel kontrol: tombol langsung ke Denah Lt.1–2, Pengairan, dan Kelistrikan (membuka blueprint di tab yang sesuai), plus tombol **🖨 Cetak** di modal blueprint dengan CSS print (hanya blueprint yang tercetak).
+
+## v4 — Jadwal 24 jam + kode dipecah per file
+
+- **Kode dipecah biar enak dikembangkan** (tanpa build step, tetap statis di Vercel):
+  `index.html` (markup) · `css/style.css` · `js/app.js` (scene 3D + UI) ·
+  `js/people.js` (figur, lokasi, router jalan, animasi) · `js/schedule.js` (data jadwal).
+- **Penghuni hidup mengikuti jam model** (jadwal disetujui Semut): siklus diperlambat jadi
+  4 menit = 24 jam (10 detik per jam). Tiap jam berganti, suami & istri jalan sendiri ke
+  tempat aktivitasnya — lewat tangga untuk beda lantai, lewat celah pintu untuk tembus partisi.
+  Momen bareng: sarapan 07, makan siang 12, makan malam 18 (duduk berhadapan di meja makan),
+  ngopi sore 15 di balkon, nonton TV 19 di sofa, tidur bareng 22–04 (rebahan berdua di kasur,
+  lampu malam otomatis). Istri juga tidur siang jam 14.
