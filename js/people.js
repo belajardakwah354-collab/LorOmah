@@ -109,7 +109,7 @@ window.LorOmahPeople = (function () {
       const push = (x, y, z, tag) => { path.push(tag ? [x, y, z, tag] : [x, y, z]); cur = { x, y, z }; };
       // Keluar/masuk lewat pintu depan bila salah satu titik di luar (teras)
       const outCur = cur.z > 1.93 && cur.y < 2, outTo = to[2] > 1.93 && to[1] < 2;
-      if (outCur && floorOf(to[1]) === 1 && !outTo) push(-1.47, F1, 1.55, 'door');
+      if (outCur && floorOf(to[1]) === 1 && !outTo) push(2.35, F1, 1.55, 'door');
       // Beda lantai: lewat tangga barat (x=-2.50)
       if (floorOf(cur.y) !== floorOf(to[1])) {
         if (floorOf(cur.y) === 2) {
@@ -130,7 +130,7 @@ window.LorOmahPeople = (function () {
           push(cur.x < 0.8 ? 0.35 : 1.25, F1, 0.05);
           push(cur.x < 0.8 ? 1.25 : 0.35, F1, 0.05);
         }
-        if ((cur.z > 1.93) !== (to[2] > 1.93)) push(-1.47, cur.y, 1.60, 'door'); // pintu depan
+        if ((cur.z > 1.93) !== (to[2] > 1.93)) push(2.35, cur.y, 1.60, 'door'); // pintu depan
       }
       if (floorOf(cur.y) === 2 && floorOf(to[1]) === 2) {
         if ((cur.x < 0) !== (to[0] < 0)) { // partisi Lt.2, celah pintu di z ~-1.00

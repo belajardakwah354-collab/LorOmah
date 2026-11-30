@@ -152,3 +152,13 @@ Cukup buka `index.html` di browser (butuh internet — Three.js & Tailwind dimua
 - **AC DIHAPUS TOTAL** (keputusan Semut): unit indoor/outdoor hilang, grup MCB AC dicabut,
   panel jadi **6 grup** (blueprint, label 3D, tabel MCB & RAB disesuaikan). RAB baru:
   subtotal Rp238,5 jt + cadangan 5% = **total ±Rp250,4 jt (±Rp5,22 jt/m²)**.
+
+## v13 — Pintu depan pindah ke pojok kanan
+
+- Atas perintah Semut (jalur jalan di sisi timur hanya 1,3 m, posisi lain sempit):
+  **pintu depan kini di pojok kanan fasad** (x 1,90..2,80), tukar posisi dengan roster
+  beton yang pindah ke barat (bekas lubang pintu lama). Jendela tengah tetap.
+- Pintu tetap hidup (engsel di kusen barat lubang baru); sudut buka dibatasi 83° agar
+  daun pintu tidak menabrak mesin cuci di dalam.
+- Jalur jalan penghuni ke teras disesuaikan ke pintu baru; denah Lt.1 di blueprint
+  ikut diperbarui (roster di barat, tanda PINTU DEPAN di pojok kanan).
