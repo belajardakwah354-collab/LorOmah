@@ -47,3 +47,8 @@ Cukup buka `index.html` di browser (butuh internet — Three.js & Tailwind dimua
 - **Akses membersihkan toren:** tangga monyet baja di KM2 (Lt.2) naik ke manhole plafon 70×70 yang sejajar dengan manhole dak; tutup dak terbuka berengsel, dak diberi parapet + railing pengaman.
 - **Penghuni suami-istri beraktivitas:** istri memasak di dapur Lt.1 (tangan mengaduk, uap panci naik), suami bekerja di meja komputer baru di kamar Lt.2 (duduk mengetik, layar monitor menyala).
 - **Siklus 24 jam:** jam model berjalan terus (60 detik = 24 jam, indikator jam di badge status). Matahari terbit–terbenam bergerak, langit berubah warna, bintang muncul malam hari, lampu rumah menyala otomatis saat gelap. Bisa dimatikan lewat toggle "Siklus 24 Jam Siang–Malam"; toggle Siang/Malam manual menonaktifkan siklus.
+
+## Penyempurnaan v3 — penghuni jalan-jalan + Menu Cetak Biru
+
+- **Penghuni tidak diam lagi:** suami & istri punya rutinitas keliling rumah dengan animasi jalan (kaki berayun, lutut menekuk, tangan berayun, badan berbalik halus). Istri: masak → antar ke meja makan → cuci di laundry → **naik tangga** → santai di balkon → duduk di sofa → **turun tangga** → kembali masak. Suami: kerja di komputer → santai → ke KM → turun tangga → makan → bantu masak di dapur → naik tangga → kembali kerja. Uap panci hanya muncul saat istri benar-benar masak.
+- **Menu Desain Cetak Biru** di panel kontrol: tombol langsung ke Denah Lt.1–2, Pengairan, dan Kelistrikan (membuka blueprint di tab yang sesuai), plus tombol **🖨 Cetak** di modal blueprint dengan CSS print (hanya blueprint yang tercetak).

@@ -124,6 +124,12 @@
     .bp-tab.active {
       color: #ffffff; background: #0f172a; box-shadow: 0 4px 10px rgba(15, 23, 42, 0.2);
     }
+    @media print {
+      body { background: #ffffff !important; overflow: visible !important; }
+      #canvas-container, #labels-layer, header, aside, #panel-toggle-btn, #load-overlay { display: none !important; }
+      #blueprint-modal { position: static !important; display: flex !important; background: #ffffff !important; padding: 0 !important; }
+      #blueprint-modal > div { max-height: none !important; box-shadow: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -301,7 +307,17 @@
 
       <hr class="border-slate-700/70" />
 
-      <!-- Section 4: Open 2D Blueprint Modal -->
+      <!-- Section 4: Menu Desain Cetak Biru -->
+      <div>
+        <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+          Menu Desain Cetak Biru
+        </span>
+        <div class="grid grid-cols-3 gap-1.5 mb-2">
+          <button type="button" data-bpmenu="arch" class="btn-cam px-2 py-2 rounded-xl text-[10.5px] font-semibold text-center">🏠 Denah Lt.1–2</button>
+          <button type="button" data-bpmenu="plumb" class="btn-cam px-2 py-2 rounded-xl text-[10.5px] font-semibold text-center text-cyan-300">💧 Pengairan</button>
+          <button type="button" data-bpmenu="elec" class="btn-cam px-2 py-2 rounded-xl text-[10.5px] font-semibold text-center text-amber-300">⚡ Kelistrikan</button>
+        </div>
+      </div>
       <button
         type="button"
         id="open-blueprint-btn"
@@ -351,6 +367,7 @@
             <button type="button" data-tab="plumb" class="bp-tab">2. Pengairan</button>
             <button type="button" data-tab="elec" class="bp-tab">3. Kelistrikan</button>
           </div>
+          <button type="button" id="print-blueprint-btn" class="px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold transition-colors" aria-label="Cetak blueprint">🖨 Cetak</button>
           <button type="button" id="close-blueprint-btn" class="p-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 transition-colors" aria-label="Tutup">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -1143,7 +1160,7 @@
         const screenMat = new THREE.MeshStandardMaterial({ color: 0x93c5fd, emissive: 0x3b82f6, emissiveIntensity: 0.9, roughness: 0.3 });
         addBox(floor2Group, 0.015, 0.30, 0.48, screenMat, 0.245, Y0 + 0.98, -0.05, false);   // layar menyala
         addBox(floor2Group, 0.16, 0.02, 0.42, MAT.charcoalMetal, 0.48, Y0 + 0.78, -0.05, false); // keyboard
-        addBox(floor2Group, 0.42, 0.30, 0.42, MAT.cushionTeal, 0.78, Y0 + 0.24, -0.05, true);     // kursi (dudukan+senderan diisi figur)
+        addBox(floor2Group, 0.42, 0.30, 0.42, MAT.cushionTeal, 0.78, Y0 + 0.29, -0.05, true);     // kursi (dudukan+senderan diisi figur)
         addBox(floor2Group, 0.05, 0.48, 0.42, MAT.cushionTeal, 0.97, Y0 + 0.48, -0.05, true);
 
         // === PLAFON LT.2 (PENUTUP LUBANG ATAS) — dulu tidak ada plafon: dari luar atap terlihat berlubang & dari dalam langsung tembus atap ===
@@ -1250,56 +1267,190 @@
         const shirt = new THREE.MeshStandardMaterial({ color: cfg.shirt, roughness: 0.85 });
         const pants = new THREE.MeshStandardMaterial({ color: cfg.pants, roughness: 0.9 });
         const hairM = new THREE.MeshStandardMaterial({ color: cfg.hair, roughness: 0.8 });
-        if (!cfg.seated) {
-          addBox(g, 0.10, 0.52, 0.10, pants, -0.09, 0.26, 0, false);
-          addBox(g, 0.10, 0.52, 0.10, pants, 0.09, 0.26, 0, false);
-          if (cfg.skirt) addBox(g, 0.36, 0.34, 0.30, shirt, 0, 0.62, 0, false);
-        } else {
-          // duduk: paha ke depan (-Z lokal), betis ke bawah
-          addBox(g, 0.10, 0.10, 0.44, pants, -0.09, 0.47, -0.20, false);
-          addBox(g, 0.10, 0.10, 0.44, pants, 0.09, 0.47, -0.20, false);
-          addBox(g, 0.10, 0.44, 0.10, pants, -0.09, 0.22, -0.40, false);
-          addBox(g, 0.10, 0.44, 0.10, pants, 0.09, 0.22, -0.40, false);
+        // Kaki dengan sendi pinggul + lutut (bisa jalan & duduk)
+        function makeLeg(side) {
+          const hip = new THREE.Group(); hip.position.set(0.09 * side, 0.54, 0); g.add(hip);
+          addBox(hip, 0.10, 0.28, 0.10, pants, 0, -0.13, 0, false);
+          const knee = new THREE.Group(); knee.position.set(0, -0.27, 0); hip.add(knee);
+          addBox(knee, 0.09, 0.28, 0.09, pants, 0, -0.13, 0, false);
+          addBox(knee, 0.09, 0.05, 0.16, hairM, 0, -0.27, -0.03, false); // sepatu
+          return { hip, knee };
         }
-        addBox(g, 0.34, 0.52, 0.20, shirt, 0, cfg.seated ? 0.82 : 0.80, 0, false); // torso
-        const head = new THREE.Group(); head.position.set(0, cfg.seated ? 1.14 : 1.12, 0); g.add(head);
+        const legL = makeLeg(-1), legR = makeLeg(1);
+        if (cfg.skirt) addBox(g, 0.36, 0.30, 0.30, shirt, 0, 0.66, 0, false); // rok/daster
+        addBox(g, 0.34, 0.52, 0.20, shirt, 0, 0.82, 0, false); // torso
+        const head = new THREE.Group(); head.position.set(0, 1.12, 0); g.add(head);
         const skull = new THREE.Mesh(new THREE.SphereGeometry(0.115, 14, 12), skin); skull.position.y = 0.10; head.add(skull);
         const hair = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 10), hairM); hair.position.set(0, 0.145, 0.018); hair.scale.set(1, 0.72, 1); head.add(hair);
         if (cfg.skirt) { const bun = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), hairM); bun.position.set(0, 0.16, 0.10); head.add(bun); }
         function makeArm(side) {
-          const pivot = new THREE.Group(); pivot.position.set(0.205 * side, cfg.seated ? 1.02 : 1.00, 0); g.add(pivot);
+          const pivot = new THREE.Group(); pivot.position.set(0.205 * side, 1.02, 0); g.add(pivot);
           addBox(pivot, 0.07, 0.44, 0.07, shirt, 0, -0.19, 0, false);
           const hand = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), skin); hand.position.set(0, -0.40, 0); pivot.add(hand);
           return pivot;
         }
-        return { group: g, head, armL: makeArm(-1), armR: makeArm(1) };
+        return { group: g, head, armL: makeArm(-1), armR: makeArm(1), legL, legR };
+      }
+
+      function setSit(pp, sit) {
+        const a = sit ? -1.45 : 0, b = sit ? 1.45 : 0;
+        pp.legL.hip.rotation.x = a; pp.legR.hip.rotation.x = a;
+        pp.legL.knee.rotation.x = b; pp.legR.knee.rotation.x = b;
+      }
+
+      // Sistem rutinitas: tiap penghuni punya daftar langkah {goto:[[x,y,z],...]} dan {act, dur, face}
+      const peopleSystems = [];
+      let wifeSys = null;
+      function faceAngle(dx, dz) { return Math.atan2(-dx, -dz); }
+      function turnToward(pp, target, dt) {
+        let diff = target - pp.group.rotation.y;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        pp.group.rotation.y += diff * Math.min(1, dt * 7);
       }
 
       function buildPeople() {
-        // ISTRI MASAK di dapur Lt.1 — berdiri menghadap kompor (z=-1.57), tangan kanan mengaduk
-        const wife = makePerson({ shirt: 0x0d9488, pants: 0x334155, hair: 0x1f2937, skirt: true, seated: false });
-        wife.group.position.set(-0.84, HOUSE.f1Y, -1.00);
-        floor1Group.add(wife.group);
-        wife.armL.rotation.x = 0.35;
-        peopleAnims.push(Object.assign({ type: 'cook' }, wife));
-        // Panci di atas kompor + uap masakan
+        const F1 = HOUSE.f1Y, F2 = HOUSE.f2Y;
+        // ISTRI — masak, antar ke meja, cuci, naik ke balkon, duduk santai, turun lagi
+        const wife = makePerson({ shirt: 0x0d9488, pants: 0x334155, hair: 0x1f2937, skirt: true });
+        wife.group.position.set(-0.84, F1, -1.00);
+        scene.add(wife.group);
         const pan = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.13, 0.07, 16), MAT.charcoalMetal);
-        pan.position.set(-0.84, HOUSE.f1Y + 0.93, -1.57); floor1Group.add(pan);
+        pan.position.set(-0.84, F1 + 0.93, -1.57); scene.add(pan);
         for (let i = 0; i < 3; i++) {
           const puff = new THREE.Mesh(new THREE.SphereGeometry(0.045 + i * 0.012, 8, 8),
             new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35 }));
-          puff.position.set(-0.84, HOUSE.f1Y + 1.05, -1.57); floor1Group.add(puff);
+          puff.position.set(-0.84, F1 + 1.05, -1.57); scene.add(puff);
           steamPuffs.push({ mesh: puff, offset: i / 3 });
         }
-        registerLabel('Istri — Masak', new THREE.Vector3(-0.84, HOUSE.f1Y + 1.62, -1.00), 'room', 'floor1', '#0d9488');
+        registerLabel('Istri', new THREE.Vector3(-0.84, F1 + 1.62, -1.00), 'room', 'floor1', '#0d9488');
+        wifeSys = { pp: wife, idx: 0, timer: 0, mode: 'act', queue: [], name: 'Istri', routine: [
+          { act: 'cook', dur: 13, face: 0 }, // hadap kompor (-Z)
+          { goto: [[-0.84, F1, -0.30], [-0.62, F1, 0.45]] },
+          { act: 'serve', dur: 5, face: Math.PI }, // hadap meja makan (+Z)
+          { goto: [[0.30, F1, 0.30], [0.80, F1, 0.10], [1.60, F1, 0.30]] },
+          { act: 'wash', dur: 9, face: -Math.PI / 2 },
+          { goto: [[0.80, F1, 0.10], [-0.60, F1, 0.60], [-1.80, F1, 1.10], [-2.50, F1, 1.50]] },
+          { goto: [[-2.50, F2, -1.45]], speed: 0.55 },                       // NAIK TANGGA
+          { goto: [[-1.90, F2, -1.15], [-1.60, F2, 0.60], [-1.35, F2, 1.30], [-1.35, F2, 2.35]] },
+          { act: 'relax', dur: 8, face: Math.PI }, // di balkon hadap keluar (+Z)                                  // di balkon, lihat keluar (+Z depan = face 0? hadap depan)
+          { goto: [[-1.35, F2, 1.20], [-1.25, F2, 0.34]] },
+          { act: 'sit', dur: 10, face: -Math.PI / 2 },                        // duduk di sofa nonton TV
+          { goto: [[-1.70, F2, 0.20], [-2.10, F2, -0.90], [-2.50, F2, -1.45]] },
+          { goto: [[-2.50, F1, 1.50]], speed: 0.55 },                         // TURUN TANGGA
+          { goto: [[-1.70, F1, 1.00], [-0.90, F1, 0.10], [-0.84, F1, -1.00]] }
+        ]};
+        peopleSystems.push(wifeSys);
 
-        // SUAMI KERJA di meja komputer kamar Lt.2 — duduk menghadap monitor (-X dunia)
-        const husband = makePerson({ shirt: 0x2563eb, pants: 0x1e293b, hair: 0x111827, skirt: false, seated: true });
-        husband.group.position.set(0.74, HOUSE.f2Y, -0.05);
-        husband.group.rotation.y = Math.PI / 2; // lokal -Z -> dunia -X (arah monitor)
-        floor2Group.add(husband.group);
-        peopleAnims.push(Object.assign({ type: 'work' }, husband));
-        registerLabel('Suami — Kerja di Komputer', new THREE.Vector3(0.55, HOUSE.f2Y + 1.62, -0.05), 'room', 'floor2', '#2563eb');
+        // SUAMI — kerja di komputer, santai, ke KM, turun makan, bantu di dapur, naik lagi
+        const husband = makePerson({ shirt: 0x2563eb, pants: 0x1e293b, hair: 0x111827 });
+        husband.group.position.set(0.74, F2, -0.05);
+        husband.group.rotation.y = Math.PI / 2;
+        scene.add(husband.group);
+        registerLabel('Suami', new THREE.Vector3(0.55, F2 + 1.62, -0.05), 'room', 'floor2', '#2563eb');
+        peopleSystems.push({ pp: husband, idx: 0, timer: 0, mode: 'act', queue: [], name: 'Suami', routine: [
+          { act: 'work', dur: 17, face: Math.PI / 2 },
+          { goto: [[0.45, F2, -0.95], [-0.05, F2, -1.00], [-0.85, F2, -0.60], [-1.05, F2, 0.75]] },
+          { act: 'relax', dur: 6, face: -Math.PI / 2 }, // hadap TV (+X)
+          { goto: [[-0.40, F2, -0.95], [0.10, F2, -1.00], [0.80, F2, -0.95], [1.30, F2, -0.80]] },
+          { act: 'wash', dur: 6, face: -Math.PI / 2 }, // hadap wastafel KM (+X)
+          { goto: [[0.60, F2, -1.05], [-0.05, F2, -1.00], [-1.20, F2, -1.05], [-2.10, F2, -1.20], [-2.50, F2, -1.45]] },
+          { goto: [[-2.50, F1, 1.50]], speed: 0.55 },                         // TURUN TANGGA
+          { goto: [[-1.70, F1, 1.05], [-0.55, F1, 0.62]] },
+          { act: 'serve', dur: 8, face: Math.PI },                            // makan / di meja makan
+          { goto: [[-0.90, F1, 0.10], [-0.40, F1, -0.95]] },
+          { act: 'cook', dur: 7, face: 0 }, // hadap kompor (-Z)                             // bantu istri di dapur
+          { goto: [[-1.20, F1, 0.40], [-2.00, F1, 1.15], [-2.50, F1, 1.50]] },
+          { goto: [[-2.50, F2, -1.45]], speed: 0.55 },                        // NAIK TANGGA
+          { goto: [[-1.90, F2, -1.15], [-0.90, F2, -1.02], [-0.05, F2, -1.00], [0.45, F2, -0.90], [0.74, F2, -0.05]] }
+        ]});
+      }
+
+      function updatePeople(dt, pt) {
+        for (const sys of peopleSystems) {
+          const pp = sys.pp, step = sys.routine[sys.idx];
+          if (sys.mode === 'act') {
+            const act = step.act || 'relax';
+            setSit(pp, act === 'work' || act === 'sit');
+            turnToward(pp, step.face !== undefined ? step.face : pp.group.rotation.y, dt);
+            // Pose per aktivitas
+            pp.armL.rotation.z = 0; pp.armR.rotation.z = 0;
+            if (act === 'cook') {
+              pp.armR.rotation.x = 0.85 + Math.sin(pt * 2.4) * 0.20;
+              pp.armR.rotation.z = Math.cos(pt * 2.4) * 0.16;
+              pp.armL.rotation.x = 0.35;
+              pp.head.rotation.y = Math.sin(pt * 0.6) * 0.10;
+            } else if (act === 'work') {
+              pp.armR.rotation.x = 0.78 + Math.sin(pt * 7.0) * 0.07;
+              pp.armL.rotation.x = 0.78 + Math.cos(pt * 7.0) * 0.07;
+              pp.head.rotation.x = 0.10 + Math.sin(pt * 0.9) * 0.035;
+            } else if (act === 'wash') {
+              pp.armR.rotation.x = 0.62 + Math.sin(pt * 3.2) * 0.10;
+              pp.armL.rotation.x = 0.62 + Math.cos(pt * 3.2) * 0.10;
+              pp.head.rotation.x = 0.18;
+            } else if (act === 'serve') {
+              pp.armR.rotation.x = 0.55 + Math.sin(pt * 1.8) * 0.22;
+              pp.armL.rotation.x = 0.30;
+              pp.head.rotation.x = 0.08;
+            } else if (act === 'sit') {
+              pp.armR.rotation.x = 0.28; pp.armL.rotation.x = 0.28;
+              pp.head.rotation.y = Math.sin(pt * 0.5) * 0.08;
+            } else { // relax: regangkan tangan sesekali
+              const s = Math.sin(pt * 0.45);
+              pp.armR.rotation.x = 0.06; pp.armL.rotation.x = 0.06;
+              pp.armR.rotation.z = s > 0.92 ? -0.9 : -0.06;
+              pp.armL.rotation.z = s > 0.92 ? 0.9 : 0.06;
+              pp.head.rotation.x = 0;
+            }
+            if (act !== 'cook' && act !== 'work') pp.head.rotation.y *= 0.9;
+            sys.timer += dt;
+            if (sys.timer >= (step.dur || 6)) {
+              sys.timer = 0; sys.idx = (sys.idx + 1) % sys.routine.length;
+              const nx = sys.routine[sys.idx];
+              if (nx.goto) { sys.mode = 'walk'; sys.queue = nx.goto.slice(); sys.speed = nx.speed || 0.85; setSit(pp, false); }
+            }
+          } else { // mode walk
+            if (!sys.queue.length) {
+              sys.idx = (sys.idx + 1) % sys.routine.length;
+              const nx2 = sys.routine[sys.idx];
+              if (nx2.goto) { sys.queue = nx2.goto.slice(); sys.speed = nx2.speed || 0.85; }
+              else { sys.mode = 'act'; sys.timer = 0; }
+              continue;
+            }
+            const tgt = sys.queue[0];
+            const pos = pp.group.position;
+            const dx = tgt[0] - pos.x, dy = tgt[1] - pos.y, dz = tgt[2] - pos.z;
+            const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            const sp = (sys.speed || 0.85) * dt;
+            turnToward(pp, faceAngle(dx, dz), dt);
+            if (dist <= Math.max(sp, 0.02)) {
+              pos.set(tgt[0], tgt[1], tgt[2]); sys.queue.shift();
+              if (!sys.queue.length) { // sampai: luruskan kaki/tangan
+                pp.legL.hip.rotation.x = 0; pp.legR.hip.rotation.x = 0;
+                pp.legL.knee.rotation.x = 0; pp.legR.knee.rotation.x = 0;
+                pp.armL.rotation.x = 0; pp.armR.rotation.x = 0;
+              }
+            } else {
+              pos.x += dx / dist * sp; pos.y += dy / dist * sp; pos.z += dz / dist * sp;
+              const sw = Math.sin(pt * 7.5);
+              pp.legL.hip.rotation.x = sw * 0.55; pp.legR.hip.rotation.x = -sw * 0.55;
+              pp.legL.knee.rotation.x = Math.max(0, -sw) * 0.75; pp.legR.knee.rotation.x = Math.max(0, sw) * 0.75;
+              pp.armL.rotation.x = -sw * 0.38; pp.armR.rotation.x = sw * 0.38;
+              pos.y += 0; // ketinggian mengikuti target (tangga sudah dihitung di waypoint y)
+            }
+          }
+        }
+        // Uap panci hanya saat istri sedang masak
+        const cooking = wifeSys && wifeSys.mode === 'act' && (wifeSys.routine[wifeSys.idx].act === 'cook');
+        for (let i = 0; i < steamPuffs.length; i++) {
+          const s = steamPuffs[i]; s.mesh.visible = !!cooking;
+          if (!cooking) continue;
+          const cyc = (pt * 0.22 + s.offset) % 1;
+          s.mesh.position.y = HOUSE.f1Y + 1.02 + cyc * 0.42;
+          s.mesh.position.x = -0.84 + Math.sin(pt * 1.5 + s.offset * 6.28) * 0.03;
+          s.mesh.material.opacity = 0.38 * (1 - cyc);
+          const sc = 0.7 + cyc * 0.9; s.mesh.scale.set(sc, sc, sc);
+        }
       }
 
       // =========================================================================
@@ -1699,6 +1850,15 @@
         // 2D Blueprint Modal & Tabs
         const modal = document.getElementById('blueprint-modal');
         document.getElementById('open-blueprint-btn').addEventListener('click', () => { modal.classList.remove('hidden'); modal.classList.add('flex'); });
+        document.querySelectorAll('[data-bpmenu]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            modal.classList.remove('hidden'); modal.classList.add('flex');
+            const tabBtn = document.querySelector('.bp-tab[data-tab="' + btn.dataset.bpmenu + '"]');
+            if (tabBtn) tabBtn.click();
+            if (window.innerWidth < 640) { state.panelOpen = false; syncPanel(); }
+          });
+        });
+        document.getElementById('print-blueprint-btn').addEventListener('click', () => { window.print(); });
         document.getElementById('close-blueprint-btn').addEventListener('click', () => { modal.classList.add('hidden'); modal.classList.remove('flex'); });
         modal.addEventListener('click', (e) => { if (e.target === modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); } });
 
@@ -1813,29 +1973,8 @@
           }
         }
 
-        // Animasi penghuni: istri mengaduk masakan, suami mengetik
         const pt = now * 0.001;
-        for (let i = 0; i < peopleAnims.length; i++) {
-          const pp = peopleAnims[i];
-          if (pp.type === 'cook') {
-            pp.armR.rotation.x = 0.85 + Math.sin(pt * 2.4) * 0.20;
-            pp.armR.rotation.z = Math.cos(pt * 2.4) * 0.16;
-            pp.head.rotation.y = Math.sin(pt * 0.6) * 0.10;
-            pp.group.position.y = HOUSE.f1Y + Math.abs(Math.sin(pt * 2.4)) * 0.008;
-          } else if (pp.type === 'work') {
-            pp.armR.rotation.x = 0.78 + Math.sin(pt * 7.0) * 0.07;
-            pp.armL.rotation.x = 0.78 + Math.cos(pt * 7.0) * 0.07;
-            pp.head.rotation.x = 0.10 + Math.sin(pt * 0.9) * 0.035;
-          }
-        }
-        for (let i = 0; i < steamPuffs.length; i++) {
-          const s = steamPuffs[i], cyc = (pt * 0.22 + s.offset) % 1;
-          s.mesh.position.y = HOUSE.f1Y + 1.02 + cyc * 0.42;
-          s.mesh.position.x = -0.84 + Math.sin(pt * 1.5 + s.offset * 6.28) * 0.03;
-          s.mesh.material.opacity = 0.38 * (1 - cyc);
-          const sc = 0.7 + cyc * 0.9; s.mesh.scale.set(sc, sc, sc);
-        }
-
+        updatePeople(dt, pt);
         updateCycle24(dt);
         controls.update();
         renderer.render(scene, camera);
