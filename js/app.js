@@ -506,14 +506,20 @@
             c2.position.set(px + 0.10 * s, Y0 + 0.28 * s, pz + 0.05 * s); floor2Group.add(c2);
           }
           plant(-2.80, 2.62, 1.0); plant(0.10, 2.62, 1.0); plant(-2.80, 2.10, 0.75);
-          // Lampu gantung tali (string lights) melengkung di sepanjang depan balkon + cahaya malam hangat
+          // Lampu gantung tali (string lights) di sepanjang depan balkon + cahaya malam hangat.
+          // FIX NGAMBANG: palang kini DITOPANG 2 tiang dari lantai balkon di kedua ujungnya,
+          // dan tiap bohlam punya tangkai gantung pendek dari palang (tidak lagi melayang).
+          addBox(floor2Group, 0.05, 2.02, 0.05, MAT.charcoalMetal, -2.88, Y0 + 1.01, 2.80, true); // tiang barat
+          addBox(floor2Group, 0.05, 2.02, 0.05, MAT.charcoalMetal, 0.18, Y0 + 1.01, 2.80, true);  // tiang timur
           addBox(floor2Group, 3.10, 0.016, 0.016, MAT.charcoalMetal, -1.35, Y0 + 2.02, 2.80, false);
           const bulbMat = new THREE.MeshBasicMaterial({ color: 0xffd9a0 });
           for (let i = 0; i < 9; i++) {
             const bx = -2.85 + i * 0.375;
             const sag = Math.sin((i / 8) * Math.PI) * 0.10;
+            const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.08 + sag, 6), MAT.charcoalMetal);
+            stem.position.set(bx, Y0 + 1.98 - sag / 2, 2.80); floor2Group.add(stem);
             const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), bulbMat);
-            bulb.position.set(bx, Y0 + 1.94 - sag, 2.80); floor2Group.add(bulb);
+            bulb.position.set(bx, Y0 + 1.92 - sag, 2.80); floor2Group.add(bulb);
           }
           addNightPointLight(floor2Group, 0xffb46b, -1.35, Y0 + 1.80, 2.45, 1.1, 5.5);
         })();
@@ -695,7 +701,11 @@
         // Cabang suplai Water Heater (AUDIT BOCOR: dulu WH cuma punya pipa keluar, tidak ada air bersih masuk)
         addPipeRun(gBersih, [[2.76, 5.35, -1.78], [2.23, 5.35, -1.78]], 0.022, MAT.pipeBersih, 0x7dd3fc, 'plumb', 'bersih', 0.2, 1);
         // Cabang titik air KM 1: shower, kloset, wastafel (dulu downcomer lewat saja tanpa cabang)
-        addPipeRun(gBersih, [[2.76, 1.05, -1.78], [2.12, 1.05, -1.60], [1.45, 0.95, -1.58]], 0.024, MAT.pipeBersih, 0x7dd3fc, 'plumb', 'bersih', 0.25, 2);
+        addPipeRun(gBersih, [[2.76, 1.05, -1.78], [2.12, 1.05, -1.60], [1.45, 1.05, -1.60], [1.45, 0.45, -1.58]], 0.024, MAT.pipeBersih, 0x7dd3fc, 'plumb', 'bersih', 0.25, 2);
+        // Cabang shower KM 1 (PRESISI: dulu shower KM 1 tidak punya cabang air bersih sama sekali)
+        addPipeRun(gBersih, [[2.76, 1.05, -1.78], [2.80, 1.05, -1.32], [2.80, 2.15, -1.32]], 0.022, MAT.pipeBersih, 0x7dd3fc, 'plumb', 'bersih', 0.2, 1);
+        // Cabang shower KM 2 (PRESISI: dulu cabang KM 2 cuma kloset & wastafel, shower tidak terhubung)
+        addPipeRun(gBersih, [[2.76, 4.35, -1.78], [2.80, 4.35, -1.32], [2.80, 5.35, -1.32]], 0.022, MAT.pipeBersih, 0x7dd3fc, 'plumb', 'bersih', 0.2, 1);
         addPipeRun(gBersih, [[2.12, 1.05, -1.60], [1.05, 1.00, -0.95]], 0.020, MAT.pipeBersih, 0x7dd3fc, 'plumb', 'bersih', 0.2, 1);
         // Pipa overflow toren -> buang ke dak (dulu tidak ada: toren luber = bocor ke mana-mana)
         addPipeRun(gBersih, [[2.55, 7.22, -1.08], [2.95, 7.22, -0.55], [2.95, 6.44, -0.55]], 0.020, MAT.pipeBersih, 0x7dd3fc, 'plumb', 'bersih', 0.15, 1);
@@ -715,8 +725,8 @@
         wh.position.set(2.05, 5.35, -1.78);
         gPanas.add(wh);
         // Pipe: WH -> Shower KM 2 & turun ke Shower KM 1
-        addPipeRun(gPanas, [[2.05, 5.20, -1.78], [2.66, 5.20, -1.78], [2.66, 4.45, -1.52]], 0.022, MAT.pipePanas, 0xfdba74, 'plumb', 'panas', 0.25, 2);
-        addPipeRun(gPanas, [[2.66, 5.20, -1.78], [2.66, 1.45, -1.78], [2.66, 1.45, -1.32]], 0.022, MAT.pipePanas, 0xfdba74, 'plumb', 'panas', 0.25, 3);
+        addPipeRun(gPanas, [[2.05, 5.20, -1.78], [2.80, 5.20, -1.78], [2.80, 5.20, -1.32], [2.80, 5.35, -1.32]], 0.022, MAT.pipePanas, 0xfdba74, 'plumb', 'panas', 0.25, 2);
+        addPipeRun(gPanas, [[2.66, 5.20, -1.78], [2.66, 1.20, -1.78], [2.80, 1.20, -1.32], [2.80, 2.15, -1.32]], 0.022, MAT.pipePanas, 0xfdba74, 'plumb', 'panas', 0.25, 3);
 
         // --- 3. AIR KOTOR / GREY WATER (Hijau Tosca #2ec4b6) ---
         const gKotor = plumbGroups.kotor;

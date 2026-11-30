@@ -125,3 +125,16 @@ Cukup buka `index.html` di browser (butuh internet — Three.js & Tailwind dimua
   (daun baru di celah partisi, ayun ke dalam KM).
 - Bunyi klik SFX kini dipicu perubahan status pintu yang sebenarnya (buka & tutup),
   menggantikan klik waypoint lama.
+
+## v11 — Lampu balkon tidak ngambang + presisi perairan & kelistrikan
+
+- **Lampu gantung balkon**: palang lampu kini ditopang 2 tiang dari lantai balkon di kedua
+  ujungnya; tiap bohlam punya tangkai gantung pendek dari palang — tidak lagi melayang.
+- **Audit presisi MEP** (ujung pipa/kabel dicek satu-satu vs posisi fixture aslinya):
+  - Air panas KM 2 kini sampai ke kepala shower dinding timur (dulu berhenti melayang).
+  - Air panas KM 1 kini turun shaft dan naik ke kepala shower KM 1 (dulu berhenti di udara).
+  - Shower KM 1 & KM 2 kini punya cabang air bersih sendiri sampai kepala shower
+    (dulu cabang KM cuma kloset & wastafel).
+  - Umpan kloset KM 1 turun sampai ketinggian tangki (dulu berhenti 0,5 m di atasnya).
+  - Kelistrikan dinyatakan presisi tanpa perubahan: ujung kabel tepat di lampu plafon,
+    TV, kulkas, mesin cuci, kedua AC, water heater, dan booster toren.
