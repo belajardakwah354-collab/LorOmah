@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Desain Rumah 3D 6m × 4m (2 Lantai) — Arsitektur, Pengairan & Kelistrikan</title>
-  <meta name="description" content="Visualisasi 3D interaktif rumah 6x4 m 2 lantai (48 m2): arsitektur, plumbing, dan kelistrikan 2200 VA dengan panel 8 grup MCB dedicated. Buka index.html, putar/zoom, aktifkan layer MEP dan Blueprint 2D." />
+  <meta name="description" content="Visualisasi 3D interaktif rumah 6x4 m 2 lantai (48 m2): arsitektur, plumbing, dan kelistrikan 2200 VA dengan panel 6 grup MCB dedicated. Buka index.html, putar/zoom, aktifkan layer MEP dan Blueprint 2D." />
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter -->
@@ -215,7 +215,7 @@
           Menu Rincian Biaya
         </span>
         <button type="button" id="open-cost-btn" class="w-full btn-cam px-3 py-2.5 rounded-xl text-xs font-bold text-left">💰 Rincian Biaya Bangun Rumah (RAB)</button>
-        <p class="text-[10px] text-slate-500 leading-snug mt-1.5">Estimasi Jawa Timur 2026, total ±Rp258 jt. Tanah & izin tidak termasuk.</p>
+        <p class="text-[10px] text-slate-500 leading-snug mt-1.5">Estimasi Jawa Timur 2026, total ±Rp250 jt. Tanah & izin tidak termasuk.</p>
       </div>
       <button
         type="button"
@@ -506,7 +506,7 @@
             <!-- Tabel Pembagian 8 Grup MCB -->
             <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
               <div class="flex items-center justify-between mb-3">
-                <h3 class="text-sm font-extrabold text-slate-800">Pembagian 8 Grup MCB — Daya PLN 2200 VA</h3>
+                <h3 class="text-sm font-extrabold text-slate-800">Pembagian 6 Grup MCB — Daya PLN 2200 VA</h3>
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">MCB Utama 10A + ELCB 30mA + SPD</span>
               </div>
               <div class="overflow-x-auto">
@@ -548,22 +548,10 @@
                       <td class="py-2 px-2.5 font-bold text-purple-600">Grup 5</td>
                       <td class="py-2 px-2.5 font-semibold">6A</td>
                       <td class="py-2 px-2.5">3 × 2.5 mm²</td>
-                      <td class="py-2 px-2.5">AC Kamar Tidur saja (dedicated, maks. 1 PK)</td>
-                    </tr>
-                    <tr>
-                      <td class="py-2 px-2.5 font-bold text-purple-600">Grup 6</td>
-                      <td class="py-2 px-2.5 font-semibold">6A</td>
-                      <td class="py-2 px-2.5">3 × 2.5 mm²</td>
-                      <td class="py-2 px-2.5">AC Ruang Santai saja (dedicated, maks. 1 PK)</td>
-                    </tr>
-                    <tr>
-                      <td class="py-2 px-2.5 font-bold text-purple-600">Grup 7</td>
-                      <td class="py-2 px-2.5 font-semibold">6A</td>
-                      <td class="py-2 px-2.5">3 × 2.5 mm²</td>
                       <td class="py-2 px-2.5">Water Heater KM 2 saja (dedicated + ELCB 30mA sendiri)</td>
                     </tr>
                     <tr>
-                      <td class="py-2 px-2.5 font-bold text-purple-600">Grup 8</td>
+                      <td class="py-2 px-2.5 font-bold text-purple-600">Grup 6</td>
                       <td class="py-2 px-2.5 font-semibold">6A</td>
                       <td class="py-2 px-2.5">3 × 2.5 mm²</td>
                       <td class="py-2 px-2.5">Pompa Air + Booster + Radar Toren saja (dedicated)</td>
@@ -572,7 +560,7 @@
                 </table>
               </div>
               <div class="mt-3 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900">
-                <strong>Catatan Keamanan PUIL (disempurnakan):</strong> Wajib pasang <strong>Rod Grounding Tembaga</strong> (≥ 2m, resistansi ≤ 5Ω, di depan-kiri dekat KWh Meter), <strong>ELCB/RCBO 30mA</strong> untuk grup basah (Water Heater, Mesin Cuci, KM) dan <strong>SPD</strong> di panel. AC, Water Heater &amp; Pompa TIDAK digabung segrup — 2 AC 1 PK ≈ 1.800W sudah melebihi MCB 6A (1.320W), jadi tiap beban khusus 1 grup dedicated. MCB utama tetap 10A, beban puncak diatur faktor kebersamaan.
+                <strong>Catatan Keamanan PUIL (disempurnakan):</strong> Wajib pasang <strong>Rod Grounding Tembaga</strong> (≥ 2m, resistansi ≤ 5Ω, di depan-kiri dekat KWh Meter), <strong>ELCB/RCBO 30mA</strong> untuk grup basah (Water Heater, Mesin Cuci, KM) dan <strong>SPD</strong> di panel. Water Heater &amp; Pompa TIDAK digabung segrup — tiap beban khusus 1 grup dedicated. Rumah ini tanpa AC (keputusan pemilik), jadi panel cukup 6 grup. MCB utama tetap 10A, beban puncak diatur faktor kebersamaan.
               </div>
             </div>
 
@@ -615,7 +603,7 @@
                 <path d="M236 156 H290 V212 H322" fill="none" stroke="#b5179e" stroke-width="2.5" />
                 <rect x="322" y="194" width="118" height="36" rx="6" fill="#3b0764" stroke="#d946ef" />
                 <text x="381" y="210" text-anchor="middle" font-size="8.5" font-weight="800" fill="#f0abfc">BEBAN KHUSUS</text>
-                <text x="381" y="221" text-anchor="middle" font-size="7.5" fill="#f5d0fe">AC KT • AC Santai • WH • Pompa — semua dedicated</text>
+                <text x="381" y="221" text-anchor="middle" font-size="7.5" fill="#f5d0fe">WH • Pompa — semua dedicated</text>
               </svg>
             </div>
           </div>

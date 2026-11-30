@@ -206,8 +206,8 @@ window.LorOmahPeople = (function () {
     }
 
     function buildPeople(startHour) {
-      makeShowerDrops(2.18, F2 + 1.95, -1.32, 'km2Shower');
-      makeShowerDrops(2.10, F1 + 1.95, -1.32, 'km1Shower');
+      makeShowerDrops(2.55, F2 + 1.95, -1.32, 'km2Shower');
+      makeShowerDrops(2.50, F1 + 1.95, -1.32, 'km1Shower');
       const wife = makePerson({ shirt: 0x0d9488, pants: 0x334155, hair: 0x1f2937, skirt: true, hijab: 0x0f766e });
       scene.add(wife.group);
       const pan = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.13, 0.07, 16), MAT.charcoalMetal);

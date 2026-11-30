@@ -570,13 +570,13 @@
         // Plafon rata di Y0+H-0.06 menutup seluruh Lt.2, KECUALI lubang manhole 0.70x0.70 di atas KM2 (pusat 2.18,-1.18) untuk tangga ke dak toren.
         (function buildCeiling() {
           const cy = Y0 + H - 0.06, ct = 0.12;
-          addBox(floor2Group, 4.83, ct, 4.0, MAT.wallInt, -0.585, cy, 0, false);            // barat s/d tepi lubang
-          addBox(floor2Group, 1.17, ct, 2.83, MAT.wallInt, 2.415, cy, 0.585, false);          // timur, selatan lubang
-          addBox(floor2Group, 1.17, ct, 0.47, MAT.wallInt, 2.415, cy, -1.765, false);         // timur, utara lubang
-          addBox(floor2Group, 0.47, ct, 0.70, MAT.wallInt, 2.765, cy, -1.18, false);          // timur, samping lubang
+          // Lubang DIGESER BARAT (pusat 1.62): sejajar tangga monyet (x 1.60) & tidak tertutup toren lagi
+          addBox(floor2Group, 4.27, ct, 4.0, MAT.wallInt, -0.865, cy, 0, false);            // barat s/d tepi lubang (x -3.0..1.27)
+          addBox(floor2Group, 1.03, ct, 2.83, MAT.wallInt, 2.485, cy, 0.585, false);          // timur, selatan lubang
+          addBox(floor2Group, 1.03, ct, 0.47, MAT.wallInt, 2.485, cy, -1.765, false);         // timur, utara lubang
           // Rangka manhole: lis kayu di tepi lubang
-          addBox(floor2Group, 0.78, 0.05, 0.06, MAT.teakWood, 2.18, cy - 0.02, -1.56, false);
-          addBox(floor2Group, 0.78, 0.05, 0.06, MAT.teakWood, 2.18, cy - 0.02, -0.80, false);
+          addBox(floor2Group, 0.78, 0.05, 0.06, MAT.teakWood, 1.62, cy - 0.02, -1.56, false);
+          addBox(floor2Group, 0.78, 0.05, 0.06, MAT.teakWood, 1.62, cy - 0.02, -0.80, false);
         })();
 
         // === TANGGA MONYET DI KM2 -> MANHOLE -> DAK TOREN (akses bersihkan toren) ===
@@ -606,19 +606,19 @@
         // === DAK BETON BELAKANG-KANAN UNTUK TOREN (x: +1.3..+3.0, z: -2.0..-0.4) ===
         // DISEMPURNAKAN: dak kini berlubang manhole 0.70x0.70 (pusat 2.18,-1.18, sejajar lubang plafon KM2)
         // supaya orang bisa naik dari tangga monyet KM2, membuka tutup manhole, lalu berdiri di dak membersihkan toren.
-        addBox(roofGroup, 0.53, 0.16, 1.65, MAT.concrete, 1.565, baseY + 0.08, -1.20, true);
-        addBox(roofGroup, 1.17, 0.16, 0.47, MAT.concrete, 2.415, baseY + 0.08, -1.765, true);
-        addBox(roofGroup, 1.17, 0.16, 0.455, MAT.concrete, 2.415, baseY + 0.08, -0.604, true);
-        addBox(roofGroup, 0.47, 0.16, 0.70, MAT.concrete, 2.765, baseY + 0.08, -1.18, true);
+        // Lubang manhole dak DIGESER BARAT (x 1.30..1.97) — toren kini di timur, jalur orang bebas
+        addBox(roofGroup, 1.70, 0.16, 0.47, MAT.concrete, 2.15, baseY + 0.08, -1.765, true);
+        addBox(roofGroup, 1.70, 0.16, 0.43, MAT.concrete, 2.15, baseY + 0.08, -0.615, true);
+        addBox(roofGroup, 1.03, 0.16, 0.70, MAT.concrete, 2.485, baseY + 0.08, -1.18, true);
         // Tutup manhole dak: posisi TERBUKA bersandar (engsel di tepi utara lubang)
-        const hatchLid = addBox(roofGroup, 0.72, 0.045, 0.72, MAT.charcoalMetal, 2.18, baseY + 0.52, -1.58, true);
-        hatchLid.rotation.x = -1.05;
+        const hatchLid = addBox(roofGroup, 0.72, 0.045, 0.72, MAT.charcoalMetal, 1.62, baseY + 0.50, -1.70, true);
+        hatchLid.rotation.x = -0.9;
         // Parapet dak (pengaman) tepi belakang & timur + railing tepi selatan dak
         addBox(roofGroup, 1.75, 0.50, 0.08, MAT.concrete, 2.15, baseY + 0.41, -1.99, true);
         addBox(roofGroup, 0.08, 0.50, 1.65, MAT.concrete, 2.99, baseY + 0.41, -1.20, true);
         for (let i = 0; i < 5; i++) addBox(roofGroup, 0.045, 0.85, 0.045, MAT.charcoalMetal, 1.38 + i * 0.40, baseY + 0.58, -0.38, false);
         addBox(roofGroup, 1.70, 0.05, 0.05, MAT.charcoalMetal, 2.15, baseY + 1.00, -0.38, false);
-        registerLabel('Dak Toren + Manhole', new THREE.Vector3(2.18, baseY + 1.15, -1.18), 'room', 'floor2', '#0ea5e9');
+        registerLabel('Dak Toren + Manhole', new THREE.Vector3(1.62, baseY + 1.15, -1.18), 'room', 'floor2', '#0ea5e9');
 
         // === PENUTUP CELAH ATAP (dulu BERLUBANG: dinding Lt.2 rata 6.20m, atap miring melayang di atasnya) ===
         // Infill depan (persegi, mengikuti tinggi tepi depan atap) & belakang (tipis)
@@ -685,16 +685,16 @@
           new THREE.CylinderGeometry(0.46, 0.48, 1.05, 22),
           new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.25, metalness: 0.1 })
         );
-        toren.position.set(2.25, 6.88, -1.30);
+        toren.position.set(2.45, 6.88, -1.30); // DIGESER TIMUR: tidak lagi menutup manhole
         toren.castShadow = true;
         gBersih.add(toren);
         // Booster Pump next to Toren
-        addBox(gBersih, 0.24, 0.22, 0.28, MAT.charcoalMetal, 2.75, 6.48, -1.65, true);
+        addBox(gBersih, 0.24, 0.22, 0.28, MAT.charcoalMetal, 2.80, 6.48, -0.72, true); // booster: pindah ke selatan toren (posisi lama ketabrak toren)
 
         // Pipe: PDAM -> naik vertikal ke Toren
-        addPipeRun(gBersih, [[2.65, 0.14, 2.55], [2.84, 0.14, 2.55], [2.84, 0.14, -1.80], [2.84, 7.25, -1.80], [2.25, 7.25, -1.30]], 0.032, MAT.pipeBersih, 0x7dd3fc, 'plumb', 'bersih', 0.35, 4);
+        addPipeRun(gBersih, [[2.65, 0.14, 2.55], [2.84, 0.14, 2.55], [2.84, 0.14, -1.80], [2.84, 7.25, -1.80], [2.45, 7.25, -1.30]], 0.032, MAT.pipeBersih, 0x7dd3fc, 'plumb', 'bersih', 0.35, 4);
         // Pipe: Toren -> Shaft Plumbing turun ke KM 2 & KM 1
-        addPipeRun(gBersih, [[2.25, 6.42, -1.30], [2.76, 6.42, -1.78], [2.76, 3.85, -1.78], [2.76, 1.05, -1.78]], 0.034, MAT.pipeBersih, 0x7dd3fc, 'plumb', 'bersih', 0.32, 4);
+        addPipeRun(gBersih, [[2.45, 6.42, -1.30], [2.76, 6.42, -1.78], [2.76, 3.85, -1.78], [2.76, 1.05, -1.78]], 0.034, MAT.pipeBersih, 0x7dd3fc, 'plumb', 'bersih', 0.32, 4);
         // Cabang KM 2 (Shower, Kloset, Wastafel, Water Heater)
         addPipeRun(gBersih, [[2.76, 4.35, -1.78], [1.85, 4.35, -1.78], [1.85, 3.70, -1.65]], 0.024, MAT.pipeBersih, 0x7dd3fc, 'plumb', 'bersih', 0.25, 2);
         addPipeRun(gBersih, [[2.76, 4.10, -1.78], [2.76, 4.10, -0.68], [2.32, 4.10, -0.68]], 0.024, MAT.pipeBersih, 0x7dd3fc, 'plumb', 'bersih', 0.25, 2);
@@ -708,7 +708,7 @@
         addPipeRun(gBersih, [[2.76, 4.35, -1.78], [2.80, 4.35, -1.32], [2.80, 5.35, -1.32]], 0.022, MAT.pipeBersih, 0x7dd3fc, 'plumb', 'bersih', 0.2, 1);
         addPipeRun(gBersih, [[2.12, 1.05, -1.60], [1.05, 1.00, -0.95]], 0.020, MAT.pipeBersih, 0x7dd3fc, 'plumb', 'bersih', 0.2, 1);
         // Pipa overflow toren -> buang ke dak (dulu tidak ada: toren luber = bocor ke mana-mana)
-        addPipeRun(gBersih, [[2.55, 7.22, -1.08], [2.95, 7.22, -0.55], [2.95, 6.44, -0.55]], 0.020, MAT.pipeBersih, 0x7dd3fc, 'plumb', 'bersih', 0.15, 1);
+        addPipeRun(gBersih, [[2.75, 7.22, -1.05], [2.95, 7.22, -0.55], [2.95, 6.44, -0.55]], 0.020, MAT.pipeBersih, 0x7dd3fc, 'plumb', 'bersih', 0.15, 1);
         // Cabang KM 1 -> Ruang Cuci (Mesin Cuci)
         addPipeRun(gBersih, [[2.76, 1.05, -1.78], [2.76, 1.05, 0.92], [2.58, 0.95, 0.92]], 0.026, MAT.pipeBersih, 0x7dd3fc, 'plumb', 'bersih', 0.28, 3);
         // Cabang KM 1 -> Dapur (Kitchen Sink dinding belakang)
@@ -744,6 +744,10 @@
         addPipeRun(gKotor, [[2.35, 3.25, -1.45], [2.68, 3.25, -1.72], [2.68, -0.25, -1.72], [2.30, -0.32, 1.55], [0.0, -0.28, 1.55], [1.85, -0.45, 2.85]], 0.042, MAT.pipeKotor, 0x99f6e4, 'plumb', 'kotor', 0.30, 4); // AUDIT: kini lewat Bak Kontrol
         // Pipe: Kitchen Sink -> Grease Trap -> gabung ke Sumur Resapan
         addPipeRun(gKotor, [[-1.69, 0.85, -0.86], [-1.70, -0.22, -1.55], [-0.90, -0.30, 1.55], [0.0, -0.28, 1.55], [1.85, -0.45, 2.85]], 0.038, MAT.pipeKotor, 0x99f6e4, 'plumb', 'kotor', 0.26, 3); // AUDIT: grease trap -> Bak Kontrol -> resapan
+        // Floor drain KM 1 -> shaft air kotor (AUDIT NYAMBUNG: dulu lantai KM 1 tidak terhubung sama sekali)
+        const fd1 = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.014, 12), MAT.charcoalMetal);
+        fd1.position.set(2.45, 0.16, -1.45); gKotor.add(fd1);
+        addPipeRun(gKotor, [[2.45, 0.10, -1.45], [2.68, 0.05, -1.72]], 0.032, MAT.pipeKotor, 0x99f6e4, 'plumb', 'kotor', 0.2, 1);
         // Pipe: Mesin Cuci -> Sumur Resapan
         addPipeRun(gKotor, [[2.54, 0.20, 0.92], [1.20, -0.20, 1.35], [0.0, -0.28, 1.55], [1.85, -0.45, 2.85]], 0.035, MAT.pipeKotor, 0x99f6e4, 'plumb', 'kotor', 0.26, 2); // AUDIT: kini lewat Bak Kontrol
 
@@ -771,9 +775,13 @@
         const gHujan = plumbGroups.hujan;
         // Talang atap belakang & pipa tegak sudut belakang-kiri turun ke drainase depan
         addPipeRun(gHujan, [[3.10, 6.20, -2.05], [-3.08, 6.15, -2.05], [-3.08, 0.08, -2.05], [-3.08, 0.05, 3.10]], 0.042, MAT.pipeHujan, 0x93c5fd, 'plumb', 'hujan', 0.35, 4);
+        // Drainase dak toren (AUDIT NYAMBUNG: dulu overflow buang ke dak tapi dak tidak terhubung ke mana-mana = nggenang)
+        const dakDrain = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.014, 12), MAT.charcoalMetal);
+        dakDrain.position.set(2.90, 6.375, -0.55); gHujan.add(dakDrain);
+        addPipeRun(gHujan, [[2.90, 6.40, -0.55], [3.03, 6.40, -0.55], [3.03, 0.06, -0.55], [3.03, 0.04, 0.35]], 0.036, MAT.pipeHujan, 0x93c5fd, 'plumb', 'hujan', 0.3, 3);
 
         // MEP Plumbing 3D Labels
-        registerLabel('Toren Air 750L', new THREE.Vector3(2.25, 7.65, -1.30), 'room', 'plumbing', '#00b4d8');
+        registerLabel('Toren Air 750L', new THREE.Vector3(2.45, 7.65, -1.30), 'room', 'plumbing', '#00b4d8');
         registerLabel('Bio Septic Tank', new THREE.Vector3(-1.85, -0.05, 2.95), 'room', 'plumbing', '#a45a2a');
         registerLabel('Vent Stack 2"', new THREE.Vector3(2.56, 7.25, -1.60), 'room', 'plumbing', '#e11d48');
         registerLabel('Bak Kontrol', new THREE.Vector3(0.0, 0.05, 1.55), 'room', 'plumbing', '#475569');
@@ -806,11 +814,7 @@
         // Main Feeder KWh -> MCB
         addPipeRun(electricalGroup, [[-2.42, 1.75, 2.02], [-2.82, 1.85, 1.65]], 0.028, MAT.wirePenerangan, 0xffffff, 'elec', 'penerangan', 0.4, 2);
 
-        // 3. Unit Indoor AC (Kamar Tidur & Ruang Santai) + Outdoor AC di belakang Lt.2
-        addBox(electricalGroup, 0.85, 0.24, 0.20, MAT.whiteCeramic, 1.55, 5.65, 1.80, true); // AC KT
-        addBox(electricalGroup, 0.85, 0.24, 0.20, MAT.whiteCeramic, -1.15, 5.65, -1.80, true); // AC Santai
-        addBox(electricalGroup, 0.72, 0.52, 0.28, MAT.cabinetWhite, 0.80, 4.45, -2.18, true); // Outdoor AC Kamar Tidur
-        addBox(electricalGroup, 0.72, 0.52, 0.28, MAT.cabinetWhite, -0.05, 4.45, -2.18, true); // Outdoor AC Ruang Santai (BARU: dulu cuma 1 outdoor untuk 2 indoor)
+        // (Semut 2026-12-01: rumah ini TANPA AC — unit indoor/outdoor & grup AC dihapus, panel jadi 6 grup)
 
         // --- 1. JALUR PENERANGAN (Kuning Emas #ffd166) ---
         const gLamp = elecGroups.penerangan;
@@ -831,20 +835,15 @@
         // --- 3. JALUR BEBAN KHUSUS (Ungu/Magenta #b5179e) ---
         const gKhusus = elecGroups.khusus;
         // Dedicated per beban (DISEMPURNAKAN: dulu 2 AC segrup & WH+Pompa segrup = rawan trip)
-        // Grup 5: MCB -> AC Kamar Tidur saja
-        addPipeRun(gKhusus, [[-2.82, 1.85, 1.65], [-2.82, 5.82, 1.65], [1.55, 5.82, 1.80]], 0.022, MAT.wireKhusus, 0xf0abfc, 'elec', 'khusus', 0.38, 3);
-        // Grup 6: MCB -> AC Ruang Santai saja
-        addPipeRun(gKhusus, [[-2.82, 5.82, 1.65], [-1.15, 5.82, -1.80]], 0.022, MAT.wireKhusus, 0xf0abfc, 'elec', 'khusus', 0.34, 2);
-        // Grup 7: MCB -> Water Heater KM 2 saja
+        // Grup 5: MCB -> Water Heater KM 2 saja
         addPipeRun(gKhusus, [[-2.82, 5.82, 1.65], [-2.82, 5.82, -1.80], [2.05, 5.35, -1.80]], 0.022, MAT.wireKhusus, 0xf0abfc, 'elec', 'khusus', 0.34, 3);
-        // Grup 8: MCB -> Pompa / Booster / Radar Toren saja
-        addPipeRun(gKhusus, [[-2.82, 5.82, -1.80], [2.75, 6.48, -1.65]], 0.022, MAT.wireKhusus, 0xf0abfc, 'elec', 'khusus', 0.30, 2);
+        // Grup 6: MCB -> Pompa / Booster / Radar Toren saja
+        addPipeRun(gKhusus, [[-2.82, 5.82, -1.80], [2.80, 6.48, -0.72]], 0.022, MAT.wireKhusus, 0xf0abfc, 'elec', 'khusus', 0.30, 2);
 
         // MEP Electrical 3D Labels
         registerLabel('KWh Meter 2200VA', new THREE.Vector3(-2.42, 2.15, 2.15), 'room', 'electrical', '#f59e0b');
-        registerLabel('Box MCB (8 Grup)', new THREE.Vector3(-2.70, 2.25, 1.65), 'room', 'electrical', '#0ea5e9');
+        registerLabel('Box MCB (6 Grup)', new THREE.Vector3(-2.70, 2.25, 1.65), 'room', 'electrical', '#0ea5e9');
         registerLabel('Grounding Rod', new THREE.Vector3(-2.42, -0.25, 2.25), 'room', 'electrical', '#22c55e');
-        registerLabel('AC Kamar Tidur', new THREE.Vector3(1.55, 5.95, 1.80), 'room', 'electrical', '#b5179e');
       }
 
       // =========================================================================

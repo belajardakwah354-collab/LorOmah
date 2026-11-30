@@ -138,3 +138,17 @@ Cukup buka `index.html` di browser (butuh internet — Three.js & Tailwind dimua
   - Umpan kloset KM 1 turun sampai ketinggian tangki (dulu berhenti 0,5 m di atasnya).
   - Kelistrikan dinyatakan presisi tanpa perubahan: ujung kabel tepat di lampu plafon,
     TV, kulkas, mesin cuci, kedua AC, water heater, dan booster toren.
+
+## v12 — Jalur ke toren beneran bisa dilewati + semua nyambung + TANPA AC
+
+- **Toren tidak lagi menutup manhole**: toren digeser ke timur (x 2,45, nempel parapet),
+  manhole dak + plafon + tutupnya digeser ke barat (pusat 1,62) SEJAJAR tangga monyet
+  (x 1,60). Jalur: naik tangga → keluar manhole → jalan sisi selatan toren → bersihkan toren.
+  Pipa inlet/outlet/overflow toren ikut digeser; booster pindah ke selatan toren.
+- **Floor drain KM 1** kini bercabang ke shaft air kotor (dulu tidak terhubung).
+- **Drainase dak**: lubang drain di sudut dak + pipa tegak dinding timur turun ke tanah —
+  air overflow toren kini punya jalan keluar, tidak menggenang.
+- **Tetesan shower** KM 1 & KM 2 kini jatuh di dalam bilik, bukan di garis kaca.
+- **AC DIHAPUS TOTAL** (keputusan Semut): unit indoor/outdoor hilang, grup MCB AC dicabut,
+  panel jadi **6 grup** (blueprint, label 3D, tabel MCB & RAB disesuaikan). RAB baru:
+  subtotal Rp238,5 jt + cadangan 5% = **total ±Rp250,4 jt (±Rp5,22 jt/m²)**.
