@@ -111,6 +111,6 @@
     @media print {
       body { background: #ffffff !important; overflow: visible !important; }
       #canvas-container, #labels-layer, header, aside, #panel-toggle-btn, #load-overlay { display: none !important; }
-      #blueprint-modal { position: static !important; display: flex !important; background: #ffffff !important; padding: 0 !important; }
-      #blueprint-modal > div { max-height: none !important; box-shadow: none !important; }
+      #blueprint-modal:not(.hidden), #cost-modal:not(.hidden) { position: static !important; display: flex !important; background: #ffffff !important; padding: 0 !important; }
+      #blueprint-modal > div, #cost-modal > div { max-height: none !important; box-shadow: none !important; }
     }

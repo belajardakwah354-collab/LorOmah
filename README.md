@@ -106,3 +106,13 @@ Cukup buka `index.html` di browser (butuh internet — Three.js & Tailwind dimua
 - **Ganti baju 2x sehari** sesudah mandi: set PAGI (05–16) istri gamis+hijab tosca, suami
   kemeja biru; set SORE (17–04) istri gamis+hijab dusty pink, suami kaos hijau tua.
   Warna material figur diganti otomatis mengikuti jam.
+
+## v9 — Menu Rincian Biaya (RAB) + label mengikuti penghuni
+
+- **Menu Rincian Biaya** di panel: modal berisi 16 item pekerjaan (data di `js/cost.js`),
+  subtotal Rp246 jt + cadangan 5% = **total ±Rp258,3 jt (±Rp5,38 jt/m²)**; total dihitung
+  otomatis dari data; ada tombol cetak. Estimasi Jatim 2026 kelas menengah, tanah & PBG
+  tidak termasuk.
+- **Label Suami/Istri kini mengikuti figurnya** ke mana pun (naik-turun tangga, pindah
+  lantai, rebahan di kasur) dan teksnya hidup sesuai aktivitas: "Istri — Masak",
+  "Suami — Jalan", "Istri — Tidur", dst.

@@ -15,6 +15,9 @@ window.LorOmahPeople = (function () {
     const THREE = env.THREE, addBox = env.addBox, MAT = env.MAT, HOUSE = env.HOUSE;
     const scene = env.scene, registerLabel = env.registerLabel, steamPuffs = env.steamPuffs;
     const sfx = env.sfx || null;
+    const personLabel = env.personLabel || null;
+    const ACT_LABELS = { sleep: 'Tidur', wash: 'Di Kamar Mandi', shower: 'Mandi', cook: 'Masak', eat: 'Makan', work: 'Kerja', fold: 'Lipat Baju', relax: 'Santai', sit: 'Nonton TV', water: 'Siram Tanaman', serve: 'Siapkan Meja' };
+    const labelPos = new THREE.Vector3();
     const F1 = HOUSE.f1Y, F2 = HOUSE.f2Y;
 
     // ---- Lokasi aktivitas: pos = titik berdiri/duduk, face = arah hadap (rad) ----
@@ -214,14 +217,14 @@ window.LorOmahPeople = (function () {
         puff.position.set(-0.84, F1 + 1.05, -1.57); scene.add(puff);
         steamPuffs.push({ mesh: puff, offset: i / 3 });
       }
-      registerLabel('Istri', new THREE.Vector3(-0.84, F1 + 1.62, -1.00), 'room', 'floor1', '#0d9488');
-      wifeSys = { pp: wife, name: 'Istri', who: 1, mode: 'act', actNow: 'relax', queue: [], hour: -1, lying: false };
+      if (personLabel) personLabel.register('wife', 'Istri', '#0d9488');
+      wifeSys = { pp: wife, name: 'Istri', labelId: 'wife', who: 1, mode: 'act', actNow: 'relax', queue: [], hour: -1, lying: false };
       systems.push(wifeSys);
 
       const husband = makePerson({ shirt: 0x2563eb, pants: 0x1e293b, hair: 0x111827 });
       scene.add(husband.group);
-      registerLabel('Suami', new THREE.Vector3(0.55, F2 + 1.62, -0.05), 'room', 'floor2', '#2563eb');
-      systems.push({ pp: husband, name: 'Suami', who: 2, mode: 'act', actNow: 'relax', queue: [], hour: -1, lying: false });
+      if (personLabel) personLabel.register('husband', 'Suami', '#2563eb');
+      systems.push({ pp: husband, name: 'Suami', labelId: 'husband', who: 2, mode: 'act', actNow: 'relax', queue: [], hour: -1, lying: false });
 
       // Posisikan langsung di tempat sesuai jam mulai
       const entry = window.LOROMAH_SCHEDULE[Math.floor(startHour) % 24];
@@ -332,6 +335,15 @@ window.LorOmahPeople = (function () {
           else if (s2.actNow === 'sit' && (s2.placeKey === 'sofaW' || s2.placeKey === 'sofaH')) st.tv = true;
         }
         sfx.update(st);
+      }
+      // Label mengikuti figur: posisi di atas kepala + teks aktivitas terkini
+      if (personLabel) {
+        for (const s3 of systems) {
+          const gp = s3.pp.group.position;
+          labelPos.set(gp.x, gp.y + (s3.lying ? 0.62 : 1.66), gp.z);
+          const txt = s3.name + ' — ' + (s3.mode === 'walk' ? 'Jalan' : (ACT_LABELS[s3.actNow] || 'Beraktivitas'));
+          personLabel.update(s3.labelId, labelPos, txt);
+        }
       }
       // Efek air shower: nyala hanya di KM yang sedang dipakai mandi
       for (const fx of showerFx) {

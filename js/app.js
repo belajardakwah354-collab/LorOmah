@@ -825,6 +825,24 @@
         labelItems.push({ el, pos: position3D.clone(), type, tag });
       }
 
+      // Label mengikuti penghuni (Suami/Istri): posisi & teks diperbarui tiap frame dari people.js
+      const followLabels = {};
+      function registerFollowLabel(id, text, dotColor) {
+        const el = document.createElement('div');
+        el.className = 'room-label';
+        el.innerHTML = `<span class="dot" style="background:${dotColor}"></span><span>${text}</span>`;
+        labelsLayer.appendChild(el);
+        const item = { el, pos: new THREE.Vector3(), type: 'room', tag: 'person', lastText: text };
+        labelItems.push(item);
+        followLabels[id] = item;
+      }
+      function updateFollowLabel(id, pos, text) {
+        const item = followLabels[id];
+        if (!item) return;
+        item.pos.copy(pos);
+        if (text && item.lastText !== text) { item.lastText = text; item.el.children[1].textContent = text; }
+      }
+
       const tempProj = new THREE.Vector3();
       function updateLabels() {
         const w = window.innerWidth, h = window.innerHeight;
@@ -832,7 +850,8 @@
           const item = labelItems[i];
           let visible = state.showLabels;
           if (visible) {
-            if (item.tag === 'floor2' && !state.showFloor2) visible = false;
+            if (item.tag === 'person') { /* label penghuni selalu tampil selama label aktif */ }
+            else if (item.tag === 'floor2' && !state.showFloor2) visible = false;
             if (item.tag === 'floor1' && state.showFloor2 && state.showRoof && !state.cutaway && !state.xray) visible = false;
             if (item.tag === 'plumbing' && !state.showPlumbing) visible = false;
             if (item.tag === 'electrical' && !state.showElectrical) visible = false;
@@ -1048,6 +1067,29 @@
           });
         });
         document.getElementById('print-blueprint-btn').addEventListener('click', () => { window.print(); });
+
+        // --- Modal Rincian Biaya (RAB) dari js/cost.js ---
+        const costModal = document.getElementById('cost-modal');
+        const fmtRp = (n) => 'Rp' + Math.round(n).toLocaleString('id-ID');
+        (function renderCost() {
+          const data = window.LOROMAH_COST; if (!data) return;
+          const tbody = document.getElementById('cost-table-body');
+          let subtotal = 0;
+          tbody.innerHTML = data.items.map((it, i) => {
+            subtotal += it[2];
+            return `<tr class="border-b border-slate-100"><td class="py-2 pr-2 text-slate-400">${i + 1}</td><td class="py-2 pr-2"><div class="font-semibold text-slate-800">${it[0]}</div><div class="text-[11px] text-slate-500">${it[1]}</div></td><td class="py-2 text-right font-semibold text-slate-800 whitespace-nowrap">${fmtRp(it[2])}</td></tr>`;
+          }).join('');
+          const reserve = subtotal * data.reservePct / 100;
+          document.getElementById('cost-subtotal').textContent = fmtRp(subtotal);
+          document.getElementById('cost-reserve-label').textContent = `Cadangan tak terduga (${data.reservePct}%)`;
+          document.getElementById('cost-reserve').textContent = fmtRp(reserve);
+          document.getElementById('cost-total').textContent = fmtRp(subtotal + reserve);
+          document.getElementById('cost-perm2').textContent = '± ' + fmtRp((subtotal + reserve) / 48) + ' per m² (48 m²)';
+        })();
+        document.getElementById('open-cost-btn').addEventListener('click', () => { costModal.classList.remove('hidden'); costModal.classList.add('flex'); if (window.innerWidth < 640) { state.panelOpen = false; syncPanel(); } });
+        document.getElementById('close-cost-btn').addEventListener('click', () => { costModal.classList.add('hidden'); costModal.classList.remove('flex'); });
+        costModal.addEventListener('click', (e) => { if (e.target === costModal) { costModal.classList.add('hidden'); costModal.classList.remove('flex'); } });
+        document.getElementById('print-cost-btn').addEventListener('click', () => { window.print(); });
         document.getElementById('close-blueprint-btn').addEventListener('click', () => { modal.classList.add('hidden'); modal.classList.remove('flex'); });
         modal.addEventListener('click', (e) => { if (e.target === modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); } });
 
@@ -1118,7 +1160,7 @@
           buildRoof();
           buildPlumbing();
           buildElectrical();
-          peopleSys = window.LorOmahPeople.create({ THREE, addBox, MAT, HOUSE, scene, registerLabel, steamPuffs, sfx: window.LorOmahSFX });
+          peopleSys = window.LorOmahPeople.create({ THREE, addBox, MAT, HOUSE, scene, registerLabel, steamPuffs, sfx: window.LorOmahSFX, personLabel: { register: registerFollowLabel, update: updateFollowLabel } });
           peopleSys.buildPeople(state.cycleHour);
 
           applyDayNightMode();
