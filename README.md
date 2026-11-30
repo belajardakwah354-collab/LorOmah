@@ -181,3 +181,11 @@ Audit celah keliling (dari screenshot close-up pintu Semut) — ditutup semua:
 - Grid roster dirapatkan ke dinding bawah & tepi lubang (dulu celah 0,02–0,05 m).
 - **Bolong di atas pintu KM 1 & KM 2 ditutup ambang** (dulu lubang partisi terbuka
   penuh sampai plafon karena tidak ada header di atas daun pintu).
+
+## v16 — Perbaikan berkedip-kedip (flicker)
+
+- Pita bayangan diagonal yang berkedip di dinding dekat dak = *shadow acne*:
+  peta bayangan matahari diperhalus 1024 → 2048, ditambah `shadow.bias −0,0004`
+  dan `shadow.normalBias 0,03` — bayangan kini stabil saat kamera digerakkan.
+- Sambungan infill atap dengan puncak dinding Lt.2 (dulu sebidang persis di
+  y 6,20 = z-fighting) kini bertumpuk 0,01 m — garis sambung tidak lagi bergetar.

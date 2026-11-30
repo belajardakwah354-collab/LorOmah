@@ -628,8 +628,8 @@
 
         // === PENUTUP CELAH ATAP (dulu BERLUBANG: dinding Lt.2 rata 6.20m, atap miring melayang di atasnya) ===
         // Infill depan (persegi, mengikuti tinggi tepi depan atap) & belakang (tipis)
-        addBox(roofGroup, 6.0, 0.91, T2(), MAT.wallExt, 0, baseY + 0.455, 1.93, true);
-        addBox(roofGroup, 6.0, 0.14, T2(), MAT.wallExt, 0, baseY + 0.07, -1.93, true);
+        addBox(roofGroup, 6.0, 0.91, T2(), MAT.wallExt, 0, baseY + 0.445, 1.93, true); // -0,01: sambungan bertumpuk, anti z-fighting
+        addBox(roofGroup, 6.0, 0.14, T2(), MAT.wallExt, 0, baseY + 0.06, -1.93, true); // -0,01: idem
         function T2() { return 0.14; }
         // Gable segitiga/trapezium di sisi kiri & kanan mengikuti kemiringan atap
         (function gables() {
@@ -1201,8 +1201,10 @@
           sunLight = new THREE.DirectionalLight(0xfff9ed, 1.15);
           sunLight.position.set(11, 17, 13);
           sunLight.castShadow = true;
-          sunLight.shadow.mapSize.width = 1024;
-          sunLight.shadow.mapSize.height = 1024;
+          sunLight.shadow.mapSize.width = 2048;
+          sunLight.shadow.mapSize.height = 2048;
+          sunLight.shadow.bias = -0.0004;      // anti shadow-acne (pita diagonal berkedip di dinding)
+          sunLight.shadow.normalBias = 0.03;   // anti kedip di tepi bayangan saat kamera bergerak
           const d = 10.5;
           sunLight.shadow.camera.left = -d; sunLight.shadow.camera.right = d;
           sunLight.shadow.camera.top = d; sunLight.shadow.camera.bottom = -d;
