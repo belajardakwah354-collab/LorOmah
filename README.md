@@ -74,3 +74,13 @@ Cukup buka `index.html` di browser (butuh internet — Three.js & Tailwind dimua
   baju; gumaman TV saat nonton bareng; napas berdua + jangkrik saat tidur; kicau burung
   05.00–07.00; angin samar di siang hari.
 - Toggle **Suara SFX Penghuni** di panel. Suara mulai setelah sentuhan pertama (aturan browser).
+
+## v6 — Balkon nongkrong + lis perbatasan lantai
+
+- **Balkon jadi tempat nongkrong:** railing kaca samping barat & timur (sebelumnya cuma depan),
+  decking 5 papan kayu jati, 2 kursi santai berbantal + meja kopi bundar dengan 2 cangkir,
+  3 tanaman pot di sudut, lampu gantung tali 9 bohlam melengkung + cahaya malam hangat.
+  Spot berdiri penghuni saat santai/ngopi sore tidak tertutup perabot.
+- **Perbatasan Lt.1–Lt.2 dirapikan:** lis fascia kayu gelap keliling tepi slab (timur, belakang,
+  barat, depan, dan keliling balkon) menutup sambungan dinding–slab; tepi void tangga diberi
+  lis juga supaya bukaannya terlihat jadi, bukan potongan slab mentah.

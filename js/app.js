@@ -399,6 +399,22 @@
         addBox(floor2Group, 0.90, HOUSE.slabT, 0.55, MAT.slabEdge, -2.55, 3.225, 1.725, true);
         addBox(floor2Group, 4.98, 0.015, 3.88, MAT.oakFloor, 0.41, Y0 + 0.008, 0, false);
 
+        // === LIS FASCIA PERBATASAN LT.1 - LT.2: pita aksen keliling tepi slab, menutup sambungan dinding Lt.1 -> slab -> dinding Lt.2 ===
+        (function buildSlabFascia() {
+          const fm = MAT.darkWood, fy = 3.24, fh = 0.22;
+          addBox(floor2Group, 0.06, fh, 4.04, fm, 3.02, fy, 0, true);        // timur
+          addBox(floor2Group, 6.10, fh, 0.06, fm, 0, fy, -2.02, true);       // belakang
+          addBox(floor2Group, 0.06, fh, 4.04, fm, -3.02, fy, 0, true);       // barat
+          addBox(floor2Group, 2.80, fh, 0.06, fm, 1.66, fy, 2.02, true);     // depan (timur balkon)
+          addBox(floor2Group, 3.38, fh, 0.06, fm, -1.35, fy, 2.88, true);    // depan balkon
+          addBox(floor2Group, 0.06, fh, 0.92, fm, -3.02, fy, 2.43, true);    // sisi barat balkon
+          addBox(floor2Group, 0.06, fh, 0.92, fm, 0.32, fy, 2.43, true);     // sisi timur balkon
+          // Lis tepi void tangga (bukaan tangga jadi terlihat rapi, bukan potongan slab mentah)
+          addBox(floor2Group, 0.05, 0.17, 2.90, fm, -2.10, 3.225, 0, false);
+          addBox(floor2Group, 0.90, 0.17, 0.05, fm, -2.55, 3.225, -1.45, false);
+          addBox(floor2Group, 0.90, 0.17, 0.05, fm, -2.55, 3.225, 1.45, false);
+        })();
+
         // Exterior Walls Lt.2
         addBox(floor2Group, T, H, 4.0, MAT.wallExt, -2.93, Y0 + H / 2, 0, true);
         addBox(floor2Group, 5.72, H, T, MAT.wallExt, 0, Y0 + H / 2, -1.93, true);
@@ -427,6 +443,62 @@
         addBox(floor2Group, 3.26, HOUSE.slabT, 0.85, MAT.slabEdge, -1.35, 3.225, 2.425, true);
         addBox(floor2Group, 3.20, 0.90, 0.02, MAT.glass, -1.35, Y0 + 0.46, 2.82, false);
         addBox(floor2Group, 3.26, 0.045, 0.05, MAT.charcoalMetal, -1.35, Y0 + 0.94, 2.82, true);
+
+        // === BALKON NONGKRONG: railing samping, decking kayu, kursi santai + meja kopi, tanaman, lampu gantung ===
+        (function buildBalconyHangout() {
+          // Railing kaca samping barat & timur + pegangan atasnya
+          addBox(floor2Group, 0.02, 0.90, 0.80, MAT.glass, -2.96, Y0 + 0.46, 2.42, false);
+          addBox(floor2Group, 0.02, 0.90, 0.80, MAT.glass, 0.26, Y0 + 0.46, 2.42, false);
+          addBox(floor2Group, 0.05, 0.045, 0.85, MAT.charcoalMetal, -2.96, Y0 + 0.94, 2.42, true);
+          addBox(floor2Group, 0.05, 0.045, 0.85, MAT.charcoalMetal, 0.26, Y0 + 0.94, 2.42, true);
+          // Decking kayu: 5 papan memanjang di atas slab balkon
+          for (let i = 0; i < 5; i++) addBox(floor2Group, 3.14, 0.022, 0.13, MAT.teakWood, -1.35, Y0 + 0.012, 2.10 + i * 0.165, false);
+          // Kursi santai (dudukan + senderan miring + kaki) menghadap depan
+          function loungeChair(cx) {
+            addBox(floor2Group, 0.52, 0.07, 0.50, MAT.teakWood, cx, Y0 + 0.30, 2.30, true);
+            addBox(floor2Group, 0.52, 0.09, 0.44, MAT.cushionTeal, cx, Y0 + 0.36, 2.31, false);
+            const back = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.58, 0.06), MAT.teakWood);
+            back.position.set(cx, Y0 + 0.62, 2.06); back.rotation.x = 0.38; back.castShadow = true; floor2Group.add(back);
+            const backPad = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.48, 0.05), MAT.cushionTeal);
+            backPad.position.set(cx, Y0 + 0.63, 2.09); backPad.rotation.x = 0.38; floor2Group.add(backPad);
+            addBox(floor2Group, 0.06, 0.28, 0.06, MAT.darkWood, cx - 0.21, Y0 + 0.14, 2.48, false);
+            addBox(floor2Group, 0.06, 0.28, 0.06, MAT.darkWood, cx + 0.21, Y0 + 0.14, 2.48, false);
+            addBox(floor2Group, 0.06, 0.28, 0.06, MAT.darkWood, cx - 0.21, Y0 + 0.14, 2.14, false);
+            addBox(floor2Group, 0.06, 0.28, 0.06, MAT.darkWood, cx + 0.21, Y0 + 0.14, 2.14, false);
+          }
+          loungeChair(-2.42); loungeChair(-0.28);
+          // Meja kopi bundar di antara kursi + 2 cangkir
+          const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.035, 20), MAT.teakWood);
+          tableTop.position.set(-1.85, Y0 + 0.44, 2.58); tableTop.castShadow = true; floor2Group.add(tableTop);
+          addBox(floor2Group, 0.05, 0.42, 0.05, MAT.darkWood, -1.85, Y0 + 0.21, 2.58, false);
+          const mugMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
+          [[-1.95, 2.52], [-1.74, 2.63]].forEach(([mx, mz]) => {
+            const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.03, 0.07, 12), mugMat);
+            mug.position.set(mx, Y0 + 0.495, mz); floor2Group.add(mug);
+          });
+          // Tanaman pot di sudut-sudut balkon
+          const potMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.85 });
+          const leafMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.9 });
+          function plant(px, pz, s) {
+            const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.13 * s, 0.10 * s, 0.24 * s, 12), potMat);
+            pot.position.set(px, Y0 + 0.12 * s, pz); pot.castShadow = true; floor2Group.add(pot);
+            const c1 = new THREE.Mesh(new THREE.SphereGeometry(0.17 * s, 10, 8), leafMat);
+            c1.position.set(px, Y0 + 0.36 * s, pz); floor2Group.add(c1);
+            const c2 = new THREE.Mesh(new THREE.SphereGeometry(0.12 * s, 10, 8), leafMat);
+            c2.position.set(px + 0.10 * s, Y0 + 0.28 * s, pz + 0.05 * s); floor2Group.add(c2);
+          }
+          plant(-2.80, 2.62, 1.0); plant(0.10, 2.62, 1.0); plant(-2.80, 2.10, 0.75);
+          // Lampu gantung tali (string lights) melengkung di sepanjang depan balkon + cahaya malam hangat
+          addBox(floor2Group, 3.10, 0.016, 0.016, MAT.charcoalMetal, -1.35, Y0 + 2.02, 2.80, false);
+          const bulbMat = new THREE.MeshBasicMaterial({ color: 0xffd9a0 });
+          for (let i = 0; i < 9; i++) {
+            const bx = -2.85 + i * 0.375;
+            const sag = Math.sin((i / 8) * Math.PI) * 0.10;
+            const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), bulbMat);
+            bulb.position.set(bx, Y0 + 1.94 - sag, 2.80); floor2Group.add(bulb);
+          }
+          addNightPointLight(floor2Group, 0xffb46b, -1.35, Y0 + 1.80, 2.45, 1.1, 5.5);
+        })();
 
         // Ruang Santai Keluarga (Sofa L, Coffee Table, TV + WPC)
         addBox(floor2Group, 0.68, 0.34, 1.65, MAT.sofaFabric, -1.62, Y0 + 0.21, 0.32, true);
@@ -488,7 +560,7 @@
         registerLabel('Tangga ke Dak Toren', new THREE.Vector3(1.60, Y0 + 2.20, -1.18), 'room', 'floor2', '#e11d48');
         registerLabel('Kamar Tidur', new THREE.Vector3(1.50, Y0 + 1.65, 0.75), 'room', 'floor2', '#8b5cf6');
         registerLabel('KM Dalam (KM 2)', new THREE.Vector3(2.25, Y0 + 1.55, -1.25), 'room', 'floor2', '#0284c7');
-        registerLabel('Balkon', new THREE.Vector3(-1.35, Y0 + 1.15, 2.48), 'room', 'floor2', '#0ea5e9');
+        registerLabel('Balkon Nongkrong', new THREE.Vector3(-1.35, Y0 + 1.15, 2.48), 'room', 'floor2', '#0ea5e9');
       }
 
       // =========================================================================
