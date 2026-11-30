@@ -14,6 +14,7 @@ window.LorOmahPeople = (function () {
   function create(env) {
     const THREE = env.THREE, addBox = env.addBox, MAT = env.MAT, HOUSE = env.HOUSE;
     const scene = env.scene, registerLabel = env.registerLabel, steamPuffs = env.steamPuffs;
+    const sfx = env.sfx || null;
     const F1 = HOUSE.f1Y, F2 = HOUSE.f2Y;
 
     // ---- Lokasi aktivitas: pos = titik berdiri/duduk, face = arah hadap (rad) ----
@@ -87,21 +88,21 @@ window.LorOmahPeople = (function () {
     function buildPath(from, to) {
       const path = [];
       let cur = { x: from[0], y: from[1], z: from[2] };
-      const push = (x, y, z) => { path.push([x, y, z]); cur = { x, y, z }; };
+      const push = (x, y, z, tag) => { path.push(tag ? [x, y, z, tag] : [x, y, z]); cur = { x, y, z }; };
       // Keluar/masuk lewat pintu depan bila salah satu titik di luar (teras)
       const outCur = cur.z > 1.93 && cur.y < 2, outTo = to[2] > 1.93 && to[1] < 2;
-      if (outCur && floorOf(to[1]) === 1 && !outTo) push(-1.47, F1, 1.55);
+      if (outCur && floorOf(to[1]) === 1 && !outTo) push(-1.47, F1, 1.55, 'door');
       // Beda lantai: lewat tangga barat (x=-2.50)
       if (floorOf(cur.y) !== floorOf(to[1])) {
         if (floorOf(cur.y) === 2) {
           if (cur.x > -1.85) push(-1.90, F2, -1.15);
-          push(-2.50, F2, -1.45);
-          push(-2.50, F1, 1.50);
+          push(-2.50, F2, -1.45, 'stair');
+          push(-2.50, F1, 1.50, 'stair');
           push(-1.70, F1, 1.00);
         } else {
           if (cur.x > -1.65 && cur.z < 1.45) push(-1.70, F1, 1.00);
-          push(-2.50, F1, 1.50);
-          push(-2.50, F2, -1.45);
+          push(-2.50, F1, 1.50, 'stair');
+          push(-2.50, F2, -1.45, 'stair');
           push(-1.90, F2, -1.15);
         }
       }
@@ -111,14 +112,14 @@ window.LorOmahPeople = (function () {
           push(cur.x < 0.8 ? 0.35 : 1.25, F1, 0.05);
           push(cur.x < 0.8 ? 1.25 : 0.35, F1, 0.05);
         }
-        if ((cur.z > 1.93) !== (to[2] > 1.93)) push(-1.47, cur.y, 1.60); // pintu depan
+        if ((cur.z > 1.93) !== (to[2] > 1.93)) push(-1.47, cur.y, 1.60, 'door'); // pintu depan
       }
       if (floorOf(cur.y) === 2 && floorOf(to[1]) === 2) {
         if ((cur.x < 0) !== (to[0] < 0)) { // partisi Lt.2, celah pintu di z ~-1.00
           push(cur.x < 0 ? -0.45 : 0.45, F2, -1.00);
           push(cur.x < 0 ? 0.45 : -0.45, F2, -1.00);
         }
-        if ((cur.z > 1.93) !== (to[2] > 1.93)) { push(-1.35, F2, 1.30); push(-1.35, F2, 2.00); } // pintu balkon
+        if ((cur.z > 1.93) !== (to[2] > 1.93)) { push(-1.35, F2, 1.30, 'door'); push(-1.35, F2, 2.00); } // pintu balkon
       }
       push(to[0], to[1], to[2]);
       return path;
@@ -140,6 +141,7 @@ window.LorOmahPeople = (function () {
       sys.mode = 'walk';
       sys.pendingAct = act;
       sys.pendingPlace = place;
+      sys.placeKey = placeKey;
       sys.speed = 1.35;
       setSit(pp, false);
     }
@@ -185,7 +187,7 @@ window.LorOmahPeople = (function () {
         sys.hour = Math.floor(startHour) % 24;
         sys.pp.group.position.set(place.pos[0], place.pos[1], place.pos[2]);
         sys.pp.group.rotation.y = place.face;
-        sys.pendingAct = pair[0]; sys.pendingPlace = place;
+        sys.pendingAct = pair[0]; sys.pendingPlace = place; sys.placeKey = pair[1];
         arrive(sys);
       });
     }
@@ -248,10 +250,15 @@ window.LorOmahPeople = (function () {
           if (Math.abs(dx) + Math.abs(dz) > 0.01) turnToward(pp, faceAngle(dx, dz), dt);
           if (dist <= Math.max(sp, 0.02)) {
             pos.set(tgt[0], tgt[1], tgt[2]); sys.queue.shift();
+            if (sfx && tgt[3] === 'door') sfx.doorClick();
             if (!sys.queue.length) arrive(sys);
           } else {
             pos.x += dx / dist * sp; pos.y += dy / dist * sp; pos.z += dz / dist * sp;
             const sw = Math.sin(pt * 8.5);
+            if (sfx && sys.prevSw !== undefined && Math.sign(sw) !== Math.sign(sys.prevSw)) {
+              sfx.footstep(tgt[3] === 'stair' || Math.abs(tgt[1] - pos.y) > 0.4);
+            }
+            sys.prevSw = sw;
             pp.legL.hip.rotation.x = sw * 0.55; pp.legR.hip.rotation.x = -sw * 0.55;
             pp.legL.knee.rotation.x = Math.max(0, -sw) * 0.75; pp.legR.knee.rotation.x = Math.max(0, sw) * 0.75;
             pp.armL.rotation.x = -sw * 0.38; pp.armR.rotation.x = sw * 0.38;
@@ -259,6 +266,22 @@ window.LorOmahPeople = (function () {
         } else {
           poseAct(sys, pt);
         }
+      }
+      // SFX: kumpulkan keadaan aktivitas lalu serahkan ke mesin suara
+      if (sfx) {
+        const st = { cooking: false, washing: false, watering: false, typing: false, eating: false, tv: false, folding: false, sleeping: false, morning: hourInt >= 5 && hourInt < 7, day: hourInt >= 7 && hourInt < 17 };
+        for (const s2 of systems) {
+          if (s2.mode !== 'act') continue;
+          if (s2.actNow === 'cook') st.cooking = true;
+          else if (s2.actNow === 'wash') st.washing = true;
+          else if (s2.actNow === 'water') st.watering = true;
+          else if (s2.actNow === 'work') st.typing = true;
+          else if (s2.actNow === 'eat') st.eating = true;
+          else if (s2.actNow === 'fold') st.folding = true;
+          else if (s2.actNow === 'sleep') st.sleeping = true;
+          else if (s2.actNow === 'sit' && (s2.placeKey === 'sofaW' || s2.placeKey === 'sofaH')) st.tv = true;
+        }
+        sfx.update(st);
       }
       // Uap panci hanya saat istri benar-benar masak
       const cooking = wifeSys && wifeSys.mode === 'act' && wifeSys.actNow === 'cook';

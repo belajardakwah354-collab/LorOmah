@@ -64,3 +64,13 @@ Cukup buka `index.html` di browser (butuh internet — Three.js & Tailwind dimua
   Momen bareng: sarapan 07, makan siang 12, makan malam 18 (duduk berhadapan di meja makan),
   ngopi sore 15 di balkon, nonton TV 19 di sofa, tidur bareng 22–04 (rebahan berdua di kasur,
   lampu malam otomatis). Istri juga tidur siang jam 14.
+
+## v5 — SFX prosedural penghuni
+
+- File baru `js/sfx.js`: semua suara disintesis WebAudio di browser (tanpa file audio).
+  Langkah kaki mengikuti ayunan kaki; naik/turun tangga bunyinya lebih berat per anak tangga;
+  klik pintu; desis wajan + aduk saat masak; air mengalir saat cuci/di KM; semprotan saat
+  siram tanaman; klik keyboard saat kerja; denting sendok saat makan; gesekan kain saat lipat
+  baju; gumaman TV saat nonton bareng; napas berdua + jangkrik saat tidur; kicau burung
+  05.00–07.00; angin samar di siang hari.
+- Toggle **Suara SFX Penghuni** di panel. Suara mulai setelah sentuhan pertama (aturan browser).

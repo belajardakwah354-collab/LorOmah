@@ -61,6 +61,7 @@
     .toggle-track.active-cyan { background: #06b6d4; }
     .toggle-track.active-amber { background: #f59e0b; }
     .toggle-track.active-purple { background: #a855f7; }
+    .toggle-track.active-teal { background: #0d9488; }
     .toggle-thumb {
       width: 14px; height: 14px; border-radius: 50%; background: #ffffff;
       position: absolute; top: 3px; left: 3px;
@@ -70,7 +71,8 @@
     .toggle-track.active .toggle-thumb,
     .toggle-track.active-cyan .toggle-thumb,
     .toggle-track.active-amber .toggle-thumb,
-    .toggle-track.active-purple .toggle-thumb {
+    .toggle-track.active-purple .toggle-thumb,
+    .toggle-track.active-teal .toggle-thumb {
       transform: translateX(16px);
     }
 

@@ -20,7 +20,7 @@
         xray: false,
         showLabels: true,
         nightMode: false,
-        cycle24: true,
+        cycle24: true, sfxOn: true,
         cycleHour: 7.0,
         showPlumbing: false,
         showElectrical: false,
@@ -795,6 +795,7 @@
         document.getElementById('track-labels').classList.toggle('active', state.showLabels);
         document.getElementById('track-night').classList.toggle('active', state.nightMode);
         var tc = document.getElementById('track-cycle'); if (tc) tc.classList.toggle('active-amber', state.cycle24);
+        var ts = document.getElementById('track-sfx'); if (ts) ts.classList.toggle('active-teal', state.sfxOn);
         document.getElementById('track-plumbing').classList.toggle('active-cyan', state.showPlumbing);
         document.getElementById('track-electrical').classList.toggle('active-amber', state.showElectrical);
 
@@ -914,6 +915,7 @@
         document.getElementById('toggle-labels').addEventListener('click', () => { state.showLabels = !state.showLabels; applyVisibilityState(); });
         document.getElementById('toggle-night').addEventListener('click', () => { state.cycle24 = false; state.nightMode = !state.nightMode; applyDayNightMode(); applyVisibilityState(); });
         document.getElementById('toggle-cycle').addEventListener('click', () => { state.cycle24 = !state.cycle24; if (state.cycle24) state.nightMode = false; applyVisibilityState(); });
+        document.getElementById('toggle-sfx').addEventListener('click', () => { state.sfxOn = !state.sfxOn; if (window.LorOmahSFX) window.LorOmahSFX.setEnabled(state.sfxOn); applyVisibilityState(); });
 
         // MEP Toggles (auto-enable X-Ray when turned ON for instant clarity)
         document.getElementById('toggle-plumbing').addEventListener('click', () => {
@@ -1036,7 +1038,7 @@
           buildRoof();
           buildPlumbing();
           buildElectrical();
-          peopleSys = window.LorOmahPeople.create({ THREE, addBox, MAT, HOUSE, scene, registerLabel, steamPuffs });
+          peopleSys = window.LorOmahPeople.create({ THREE, addBox, MAT, HOUSE, scene, registerLabel, steamPuffs, sfx: window.LorOmahSFX });
           peopleSys.buildPeople(state.cycleHour);
 
           applyDayNightMode();
