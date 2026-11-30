@@ -189,3 +189,12 @@ Audit celah keliling (dari screenshot close-up pintu Semut) — ditutup semua:
   dan `shadow.normalBias 0,03` — bayangan kini stabil saat kamera digerakkan.
 - Sambungan infill atap dengan puncak dinding Lt.2 (dulu sebidang persis di
   y 6,20 = z-fighting) kini bertumpuk 0,01 m — garis sambung tidak lagi bergetar.
+
+## v17 — Kursi balkon presisi
+
+- Senderan kursi santai diperbaiki total: dulu miring KE DEPAN dan pangkalnya
+  melayang lepas dari dudukan; kini pangkal senderan menempel di tepi belakang
+  dudukan dan miring ke belakang seperti kursi santai beneran, bantalnya
+  menempel rata di muka senderan.
+- Kaki kursi kini menapak pas di permukaan decking (dulu tenggelam 0,023 m);
+  pot tanaman ikut diangkat menapak pas.

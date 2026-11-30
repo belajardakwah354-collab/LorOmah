@@ -480,14 +480,17 @@
           function loungeChair(cx) {
             addBox(floor2Group, 0.52, 0.07, 0.50, MAT.teakWood, cx, Y0 + 0.30, 2.30, true);
             addBox(floor2Group, 0.52, 0.09, 0.44, MAT.cushionTeal, cx, Y0 + 0.36, 2.31, false);
+            // Senderan PRESISI: pangkalnya menempel di tepi belakang dudukan (z 2.07, setinggi dudukan),
+            // miring ke BELAKANG 0.38 rad (dulu miring ke depan & pangkalnya melayang lepas dari dudukan)
             const back = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.58, 0.06), MAT.teakWood);
-            back.position.set(cx, Y0 + 0.62, 2.06); back.rotation.x = 0.38; back.castShadow = true; floor2Group.add(back);
+            back.position.set(cx, Y0 + 0.61, 1.96); back.rotation.x = -0.38; back.castShadow = true; floor2Group.add(back);
             const backPad = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.48, 0.05), MAT.cushionTeal);
-            backPad.position.set(cx, Y0 + 0.63, 2.09); backPad.rotation.x = 0.38; floor2Group.add(backPad);
-            addBox(floor2Group, 0.06, 0.28, 0.06, MAT.darkWood, cx - 0.21, Y0 + 0.14, 2.48, false);
-            addBox(floor2Group, 0.06, 0.28, 0.06, MAT.darkWood, cx + 0.21, Y0 + 0.14, 2.48, false);
-            addBox(floor2Group, 0.06, 0.28, 0.06, MAT.darkWood, cx - 0.21, Y0 + 0.14, 2.14, false);
-            addBox(floor2Group, 0.06, 0.28, 0.06, MAT.darkWood, cx + 0.21, Y0 + 0.14, 2.14, false);
+            backPad.position.set(cx, Y0 + 0.63, 2.01); backPad.rotation.x = -0.38; floor2Group.add(backPad);
+            // Kaki menapak pas di atas decking (permukaan decking Y0+0.023) sampai ke bawah dudukan
+            addBox(floor2Group, 0.06, 0.27, 0.06, MAT.darkWood, cx - 0.21, Y0 + 0.155, 2.48, false);
+            addBox(floor2Group, 0.06, 0.27, 0.06, MAT.darkWood, cx + 0.21, Y0 + 0.155, 2.48, false);
+            addBox(floor2Group, 0.06, 0.27, 0.06, MAT.darkWood, cx - 0.21, Y0 + 0.155, 2.14, false);
+            addBox(floor2Group, 0.06, 0.27, 0.06, MAT.darkWood, cx + 0.21, Y0 + 0.155, 2.14, false);
           }
           loungeChair(-2.42); loungeChair(-0.28);
           // Meja kopi bundar di antara kursi + 2 cangkir
@@ -504,11 +507,11 @@
           const leafMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.9 });
           function plant(px, pz, s) {
             const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.13 * s, 0.10 * s, 0.24 * s, 12), potMat);
-            pot.position.set(px, Y0 + 0.12 * s, pz); pot.castShadow = true; floor2Group.add(pot);
+            pot.position.set(px, Y0 + 0.02 + 0.12 * s, pz); pot.castShadow = true; floor2Group.add(pot);
             const c1 = new THREE.Mesh(new THREE.SphereGeometry(0.17 * s, 10, 8), leafMat);
-            c1.position.set(px, Y0 + 0.36 * s, pz); floor2Group.add(c1);
+            c1.position.set(px, Y0 + 0.02 + 0.36 * s, pz); floor2Group.add(c1);
             const c2 = new THREE.Mesh(new THREE.SphereGeometry(0.12 * s, 10, 8), leafMat);
-            c2.position.set(px + 0.10 * s, Y0 + 0.28 * s, pz + 0.05 * s); floor2Group.add(c2);
+            c2.position.set(px + 0.10 * s, Y0 + 0.02 + 0.28 * s, pz + 0.05 * s); floor2Group.add(c2);
           }
           plant(-2.80, 2.62, 1.0); plant(0.10, 2.62, 1.0); plant(-2.80, 2.10, 0.75);
           // Lampu gantung tali (string lights) di sepanjang depan balkon + cahaya malam hangat.
