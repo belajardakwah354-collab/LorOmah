@@ -1,0 +1,42 @@
+# LorOmah — Desain Rumah 3D 6m × 4m (2 Lantai)
+
+Visualisasi 3D interaktif rumah tinggal **6,0 m × 4,0 m, 2 lantai (48 m²)** lengkap dengan arsitektur, pengairan (plumbing), dan kelistrikan **2200 VA**.
+
+Cukup buka `index.html` di browser (butuh internet — Three.js & Tailwind dimuat dari CDN), atau aktifkan GitHub Pages dari repo ini.
+
+## Fitur
+
+- Model 3D Three.js: putar, zoom, geser; preset kamera (fasad, isometri, tiap ruangan, fokus MEP)
+- Toggle: atap, lantai 2, cutaway dinding, X-Ray MEP, label & dimensi, mode siang/malam
+- Layer Plumbing: air bersih, air panas, air kotor, septic/limbah, air hujan — dengan animasi aliran
+- Layer Kelistrikan: penerangan, stop kontak, beban khusus — dengan animasi aliran
+- Blueprint 2D (modal): denah arsitektur Lt.1 & Lt.2, diagram elevasi plumbing, tabel panel listrik
+
+## Penyempurnaan (versi ini)
+
+**Kelistrikan — panel 6 grup → 8 grup dedicated**
+- Dulu Grup 5 menggabungkan 2 AC dalam 1 MCB 6A: 2 AC 1 PK ≈ 1.800W melebihi kapasitas 6A (1.320W) → rawan trip. Sekarang AC Kamar Tidur (Grup 5) dan AC Ruang Santai (Grup 6) masing-masing dedicated, maks. 1 PK.
+- Dulu Grup 6 menggabungkan Water Heater + Pompa. Sekarang Water Heater dedicated (Grup 7, + ELCB 30mA sendiri) dan Pompa/Booster/Radar Toren dedicated (Grup 8).
+- Ditambah SPD (surge protector) di panel, catatan grounding ≤ 5Ω, dan outdoor AC kedua di model 3D (dulu 2 indoor hanya punya 1 outdoor).
+
+**Plumbing**
+- Ditambah **Vent Stack 2"** dari shaft kloset menembus atap — tanpa vent, siraman menyedot perangkap air (siphon) dan bau septic balik ke kamar mandi.
+- Ditambah **Bak Kontrol + Cleanout** di halaman dan **Gate Valve per lantai + Check Valve** sesudah pompa pada spesifikasi.
+- Bio Septic Tank digeser ke depan-kiri, berjauhan (±3,7m) dari Sumur Resapan di depan-kanan. Resapan hanya untuk grey water.
+
+**Teknis web**
+- Overlay loading + pesan error yang jelas kalau CDN/library 3D gagal dimuat (dulu layar kosong tanpa penjelasan), pesan `<noscript>`, dan meta description.
+
+## Spesifikasi ringkas
+
+| Item | Nilai |
+|---|---|
+| Lahan bangunan | 6,0 × 4,0 m |
+| Lantai | 2 lantai, total 48 m² |
+| Daya PLN | 2200 VA, MCB utama 10A |
+| Panel | 8 grup MCB + ELCB 30mA + SPD |
+| Toren | 750 L di dak |
+| Septic | Bio Septic Tank 1000 L |
+| Water Heater | Listrik 15–30 L di KM lantai 2 |
+
+> Catatan: visualisasi & perhitungan awal untuk perencanaan. Sebelum pembangunan, verifikasi ulang gambar kerja, beban listrik, dan instalasi dengan arsitek/tukang listrik & plumbing berlisensi setempat (standar PUIL/SNI).

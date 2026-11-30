@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Desain Rumah 3D 6m × 4m (2 Lantai) — Arsitektur, Pengairan & Kelistrikan</title>
+  <meta name="description" content="Visualisasi 3D interaktif rumah 6x4 m 2 lantai (48 m2): arsitektur, plumbing, dan kelistrikan 2200 VA dengan panel 8 grup MCB dedicated. Buka index.html, putar/zoom, aktifkan layer MEP dan Blueprint 2D." />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Three.js r128 & OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #dbeefe;
+      user-select: none;
+    }
+    #canvas-container {
+      position: fixed; inset: 0; width: 100vw; height: 100vh; overflow: hidden; z-index: 1;
+    }
+    #canvas-container canvas { display: block; width: 100%; height: 100%; outline: none; }
+
+    /* Glassmorphic UI styling */
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow: 0 12px 32px -6px rgba(2, 6, 23, 0.45);
+      color: #f8fafc;
+      transition: background 0.3s ease, border-color 0.3s ease;
+    }
+
+    .custom-scroll::-webkit-scrollbar { width: 5px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+
+    /* Floating 3D HTML Labels */
+    #labels-layer {
+      position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 10;
+    }
+    .room-label {
+      position: absolute; transform: translate(-50%, -50%);
+      padding: 4px 9px; border-radius: 9999px;
+      font-size: 10.5px; font-weight: 600; letter-spacing: 0.01em; white-space: nowrap;
+      background: rgba(15, 23, 42, 0.84); color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(6px);
+      transition: opacity 0.2s ease;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .room-label .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .dim-label {
+      position: absolute; transform: translate(-50%, -50%);
+      padding: 3px 9px; border-radius: 8px;
+      font-size: 10.5px; font-weight: 700; white-space: nowrap;
+      background: rgba(245, 158, 11, 0.95); color: #0f172a;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      transition: opacity 0.2s ease;
+    }
+
+    /* Toggle Switch */
+    .toggle-track {
+      width: 36px; height: 20px; border-radius: 9999px;
+      background: #334155; position: relative;
+      transition: background-color 0.2s ease; flex-shrink: 0;
+    }
+    .toggle-track.active { background: #0d9488; }
+    .toggle-track.active-cyan { background: #06b6d4; }
+    .toggle-track.active-amber { background: #f59e0b; }
+    .toggle-track.active-purple { background: #a855f7; }
+    .toggle-thumb {
+      width: 14px; height: 14px; border-radius: 50%; background: #ffffff;
+      position: absolute; top: 3px; left: 3px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .toggle-track.active .toggle-thumb,
+    .toggle-track.active-cyan .toggle-thumb,
+    .toggle-track.active-amber .toggle-thumb,
+    .toggle-track.active-purple .toggle-thumb {
+      transform: translateX(16px);
+    }
+
+    /* Sub-chip buttons */
+    .chip-btn {
+      font-size: 10px; font-weight: 600; padding: 4px 8px; border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(30, 41, 59, 0.7); color: #cbd5e1;
+      transition: all 0.18s ease; display: flex; align-items: center; gap: 5px;
+    }
+    .chip-btn.active {
+      background: rgba(255, 255, 255, 0.14); color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .btn-cam {
+      background: rgba(30, 41, 59, 0.75); color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      transition: all 0.18s ease;
+    }
+    .btn-cam:hover {
+      background: rgba(51, 65, 85, 0.92); border-color: rgba(45, 212, 191, 0.55);
+    }
+    .btn-cam.active-cam {
+      background: #0d9488; color: #ffffff; border-color: #14b8a6;
+    }
+
+    /* Blueprint Tab styling */
+    .bp-tab {
+      padding: 8px 14px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      color: #475569; background: #e2e8f0; transition: all 0.18s ease;
+    }
+    .bp-tab.active {
+      color: #ffffff; background: #0f172a; box-shadow: 0 4px 10px rgba(15, 23, 42, 0.2);
+    }
+  </style>
+</head>
+<body>
+  <!-- 3D WebGL Canvas Container -->
+  <div id="canvas-container"></div>
+  <div id="load-overlay" style="position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:#dbeefe;color:#0f172a;font-size:13px;font-weight:600;padding:24px;text-align:center">Memuat model 3D… pastikan internet aktif (Three.js &amp; Tailwind dimuat dari CDN).</div>
+  <noscript><div style="position:fixed;inset:0;z-index:50;background:#fff;color:#b91c1c;display:flex;align-items:center;justify-content:center;font-weight:700;padding:24px;text-align:center">JavaScript harus aktif untuk melihat model 3D ini.</div></noscript>
+
+  <!-- Projected 3D Labels Overlay -->
+  <div id="labels-layer"></div>
+
+  <!-- Top-Left Header Badge -->
+  <header class="fixed top-3 left-3 sm:top-4 sm:left-4 z-20 max-w-[calc(100vw-68px)] sm:max-w-lg pointer-events-auto">
+    <div class="glass-panel rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3">
+      <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-500 flex items-center justify-center text-white shadow-md flex-shrink-0">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5.25 9v10.5A1.5 1.5 0 006.75 21h10.5a1.5 1.5 0 001.5-1.5V9" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 21v-6h4.5v6" />
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <h1 class="text-xs sm:text-sm font-extrabold tracking-tight text-white truncate">
+          Rumah 3D 6m × 4m — Arsitektur &amp; MEP
+        </h1>
+        <p class="text-[11px] text-slate-300 truncate">
+          2 Lantai (48 m²) • Pengairan (Plumbing) &amp; Kelistrikan 2200 VA
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toggle Button for Control Panel -->
+  <button
+    id="panel-toggle-btn"
+    type="button"
+    aria-label="Buka atau tutup panel kontrol"
+    class="fixed top-3 right-3 sm:top-4 sm:right-4 z-30 glass-panel rounded-xl p-2.5 text-white hover:scale-105 active:scale-95 transition-transform flex items-center gap-1.5 text-xs font-semibold"
+  >
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" />
+    </svg>
+    <span class="hidden sm:inline" id="panel-toggle-text">Sembunyikan</span>
+  </button>
+
+  <!-- Main Floating Glassmorphic Control Panel -->
+  <aside
+    id="control-panel"
+    class="fixed top-16 right-3 sm:top-16 sm:right-4 z-20 w-[calc(100vw-24px)] max-w-[324px] max-h-[calc(100vh-112px)] glass-panel rounded-2xl overflow-hidden flex flex-col transition-all duration-300 origin-top-right"
+  >
+    <div class="p-3.5 sm:p-4 overflow-y-auto custom-scroll space-y-4">
+      <!-- Section 1: Tampilan Struktur -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            Tampilan Struktur
+          </span>
+          <span id="status-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 border border-teal-500/30">
+            Siang
+          </span>
+        </div>
+
+        <div class="space-y-1">
+          <button type="button" id="toggle-roof" class="w-full flex items-center justify-between py-1.5 px-2 rounded-xl hover:bg-white/5 transition-colors text-left">
+            <span class="text-xs font-medium text-slate-100 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>Tampilkan Atap
+            </span>
+            <div class="toggle-track active" id="track-roof"><div class="toggle-thumb"></div></div>
+          </button>
+
+          <button type="button" id="toggle-floor2" class="w-full flex items-center justify-between py-1.5 px-2 rounded-xl hover:bg-white/5 transition-colors text-left">
+            <span class="text-xs font-medium text-slate-100 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-sky-400"></span>Tampilkan Lantai 2
+            </span>
+            <div class="toggle-track active" id="track-floor2"><div class="toggle-thumb"></div></div>
+          </button>
+
+          <button type="button" id="toggle-cutaway" class="w-full flex items-center justify-between py-1.5 px-2 rounded-xl hover:bg-white/5 transition-colors text-left">
+            <span class="text-xs font-medium text-slate-100 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-rose-400"></span>Mode Cutaway Dinding
+            </span>
+            <div class="toggle-track" id="track-cutaway"><div class="toggle-thumb"></div></div>
+          </button>
+
+          <button type="button" id="toggle-xray" class="w-full flex items-center justify-between py-1.5 px-2 rounded-xl hover:bg-white/5 transition-colors text-left">
+            <span class="text-xs font-semibold text-purple-300 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-purple-400"></span>Mode X-Ray MEP (Transparan)
+            </span>
+            <div class="toggle-track" id="track-xray"><div class="toggle-thumb"></div></div>
+          </button>
+
+          <button type="button" id="toggle-labels" class="w-full flex items-center justify-between py-1.5 px-2 rounded-xl hover:bg-white/5 transition-colors text-left">
+            <span class="text-xs font-medium text-slate-100 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>Label &amp; Garis Dimensi
+            </span>
+            <div class="toggle-track active" id="track-labels"><div class="toggle-thumb"></div></div>
+          </button>
+
+          <button type="button" id="toggle-night" class="w-full flex items-center justify-between py-1.5 px-2 rounded-xl hover:bg-white/5 transition-colors text-left">
+            <span class="text-xs font-medium text-slate-100 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-indigo-400"></span>Mode Siang / Malam
+            </span>
+            <div class="toggle-track" id="track-night"><div class="toggle-thumb"></div></div>
+          </button>
+        </div>
+      </div>
+
+      <hr class="border-slate-700/70" />
+
+      <!-- Section 2: Layer Utilitas (MEP) -->
+      <div class="space-y-2.5">
+        <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          Layer Utilitas (MEP)
+        </span>
+
+        <!-- Plumbing Master Toggle -->
+        <div class="rounded-xl bg-slate-900/60 border border-slate-700/60 p-2.5 space-y-2">
+          <button type="button" id="toggle-plumbing" class="w-full flex items-center justify-between text-left">
+            <span class="text-xs font-bold text-cyan-300 flex items-center gap-2">
+              💧 Pengairan (Plumbing)
+            </span>
+            <div class="toggle-track" id="track-plumbing"><div class="toggle-thumb"></div></div>
+          </button>
+          <div id="plumbing-sub" class="flex flex-wrap gap-1.5 pt-1 hidden">
+            <button type="button" data-plumb="bersih" class="chip-btn active"><span class="w-2 h-2 rounded-full bg-[#00b4d8]"></span>Air Bersih</button>
+            <button type="button" data-plumb="panas" class="chip-btn active"><span class="w-2 h-2 rounded-full bg-[#ff6b35]"></span>Air Panas</button>
+            <button type="button" data-plumb="kotor" class="chip-btn active"><span class="w-2 h-2 rounded-full bg-[#2ec4b6]"></span>Air Kotor</button>
+            <button type="button" data-plumb="limbah" class="chip-btn active"><span class="w-2 h-2 rounded-full bg-[#a45a2a]"></span>Septic/Limbah</button>
+            <button type="button" data-plumb="hujan" class="chip-btn active"><span class="w-2 h-2 rounded-full bg-[#3a86ff]"></span>Air Hujan</button>
+          </div>
+        </div>
+
+        <!-- Electrical Master Toggle -->
+        <div class="rounded-xl bg-slate-900/60 border border-slate-700/60 p-2.5 space-y-2">
+          <button type="button" id="toggle-electrical" class="w-full flex items-center justify-between text-left">
+            <span class="text-xs font-bold text-amber-300 flex items-center gap-2">
+              ⚡ Kelistrikan (2200 VA)
+            </span>
+            <div class="toggle-track" id="track-electrical"><div class="toggle-thumb"></div></div>
+          </button>
+          <div id="electrical-sub" class="flex flex-wrap gap-1.5 pt-1 hidden">
+            <button type="button" data-elec="penerangan" class="chip-btn active"><span class="w-2 h-2 rounded-full bg-[#ffd166]"></span>Penerangan</button>
+            <button type="button" data-elec="stopkontak" class="chip-btn active"><span class="w-2 h-2 rounded-full bg-[#ef476f]"></span>Stop Kontak</button>
+            <button type="button" data-elec="khusus" class="chip-btn active"><span class="w-2 h-2 rounded-full bg-[#b5179e]"></span>Beban Khusus</button>
+          </div>
+        </div>
+      </div>
+
+      <hr class="border-slate-700/70" />
+
+      <!-- Section 3: Preset Kamera -->
+      <div>
+        <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+          Preset Kamera Cepat
+        </span>
+        <div class="grid grid-cols-2 gap-1.5" id="camera-buttons">
+          <button type="button" data-cam="front" class="btn-cam px-2 py-2 rounded-xl text-[10.5px] font-semibold text-center">Fasad Depan (6m)</button>
+          <button type="button" data-cam="persp" class="btn-cam active-cam px-2 py-2 rounded-xl text-[10.5px] font-semibold text-center">Isometri 3D</button>
+          <button type="button" data-cam="f1_dining_kitchen" class="btn-cam px-2 py-2 rounded-xl text-[10.5px] font-semibold text-center">Lt.1: Makan &amp; Dapur</button>
+          <button type="button" data-cam="f1_laundry_bath" class="btn-cam px-2 py-2 rounded-xl text-[10.5px] font-semibold text-center">Lt.1: Cuci &amp; KM 1</button>
+          <button type="button" data-cam="f2_lounge" class="btn-cam px-2 py-2 rounded-xl text-[10.5px] font-semibold text-center">Lt.2: Santai &amp; Balkon</button>
+          <button type="button" data-cam="f2_bedroom" class="btn-cam px-2 py-2 rounded-xl text-[10.5px] font-semibold text-center">Lt.2: Kamar Tidur</button>
+          <button type="button" data-cam="f2_ensuite" class="btn-cam px-2 py-2 rounded-xl text-[10.5px] font-semibold text-center">Lt.2: KM Dalam</button>
+          <button type="button" data-cam="mep_plumbing" class="btn-cam px-2 py-2 rounded-xl text-[10.5px] font-semibold text-center text-cyan-300">💧 Shaft &amp; Toren</button>
+          <button type="button" data-cam="mep_electrical" class="btn-cam col-span-2 px-2 py-2 rounded-xl text-[10.5px] font-semibold text-center text-amber-300">⚡ Fokus Kelistrikan &amp; Box MCB</button>
+        </div>
+      </div>
+
+      <hr class="border-slate-700/70" />
+
+      <!-- Section 4: Open 2D Blueprint Modal -->
+      <button
+        type="button"
+        id="open-blueprint-btn"
+        class="w-full py-2.5 px-3.5 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-400 hover:to-cyan-400 text-slate-950 text-xs font-extrabold shadow-lg flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z" />
+        </svg>
+        Blueprint 2D (Arsitektur, Air &amp; Listrik)
+      </button>
+    </div>
+  </aside>
+
+  <!-- Bottom Interactive Hint Pill -->
+  <div class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
+    <div class="glass-panel rounded-full px-3.5 py-1.5 text-[11px] font-medium text-slate-200 flex items-center gap-2 whitespace-nowrap">
+      <span>🖱️ Geser: Putar</span>
+      <span class="opacity-40">•</span>
+      <span>Scroll/Cubit: Zoom</span>
+      <span class="hidden sm:inline opacity-40">•</span>
+      <span class="hidden sm:inline">Klik Kanan: Geser</span>
+    </div>
+  </div>
+
+  <!-- 2D Blueprint Modal (3 Tabs: Arsitektur, Pengairan, Kelistrikan) -->
+  <div
+    id="blueprint-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-2.5 sm:p-5 bg-slate-950/75 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="bg-white text-slate-900 rounded-3xl shadow-2xl w-full max-w-6xl max-h-[94vh] flex flex-col overflow-hidden border border-slate-200">
+      <!-- Modal Header + Tabs -->
+      <div class="px-4 sm:px-6 py-3.5 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-900">
+            Blueprint Teknis 2D — Rumah 6.0m × 4.0m (2 Lantai / 48 m²)
+          </h2>
+          <p class="text-[11px] text-slate-500">
+            Skala presisi 6.0m (Depan-Belakang) × 4.0m (Samping) • Standar Instalasi Rumah Tinggal Indonesia
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1.5" id="bp-tabs">
+            <button type="button" data-tab="arch" class="bp-tab active">1. Arsitektur</button>
+            <button type="button" data-tab="plumb" class="bp-tab">2. Pengairan</button>
+            <button type="button" data-tab="elec" class="bp-tab">3. Kelistrikan</button>
+          </div>
+          <button type="button" id="close-blueprint-btn" class="p-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 transition-colors" aria-label="Tutup">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-4 sm:p-5 overflow-y-auto bg-slate-100/80 flex-1">
+        <!-- TAB 1: ARSITEKTUR -->
+        <div id="tab-arch" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Lt. 1 -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-sm font-bold text-slate-800">DENAH LANTAI 1 (+0.15 m)</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">6.0 m × 4.0 m = 24 m²</span>
+            </div>
+            <svg viewBox="0 0 460 340" class="w-full h-auto rounded-xl bg-[#f8fafc] border border-slate-200">
+              <!-- Dimensions -->
+              <line x1="50" y1="22" x2="410" y2="22" stroke="#0f172a" stroke-width="1.2" />
+              <text x="230" y="15" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">Lebar Belakang: 6.00 m</text>
+              <line x1="25" y1="42" x2="25" y2="282" stroke="#0f172a" stroke-width="1.2" />
+              <text x="16" y="162" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a" transform="rotate(-90 16 162)">Samping: 4.00 m</text>
+
+              <!-- Zones -->
+              <rect x="50" y="42" width="72" height="240" fill="#e2e8f0" />
+              <rect x="122" y="42" width="180" height="120" fill="#fef3c7" opacity="0.75" />
+              <rect x="122" y="162" width="180" height="120" fill="#f1f5f9" />
+              <rect x="302" y="42" width="108" height="120" fill="#e0f2fe" />
+              <rect x="302" y="162" width="108" height="120" fill="#ccfbf1" opacity="0.8" />
+
+              <!-- Stairs -->
+              <g stroke="#64748b" stroke-width="0.9">
+                <line x1="54" y1="72" x2="118" y2="72" /><line x1="54" y1="88" x2="118" y2="88" />
+                <line x1="54" y1="104" x2="118" y2="104" /><line x1="54" y1="120" x2="118" y2="120" />
+                <line x1="54" y1="136" x2="118" y2="136" /><line x1="54" y1="152" x2="118" y2="152" />
+                <line x1="54" y1="168" x2="118" y2="168" /><line x1="54" y1="184" x2="118" y2="184" />
+                <line x1="54" y1="200" x2="118" y2="200" /><line x1="54" y1="216" x2="118" y2="216" />
+              </g>
+              <text x="86" y="150" text-anchor="middle" font-size="8.5" font-weight="800" fill="#334155" transform="rotate(-90 86 150)">TANGGA &amp; LEMARI</text>
+
+              <!-- Furniture -->
+              <path d="M128 48 H264 V78 H156 V132 H128 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2" />
+              <rect x="268" y="48" width="28" height="32" fill="#cbd5e1" stroke="#475569" />
+              <rect x="168" y="200" width="84" height="44" rx="4" fill="#d6b48c" stroke="#78350f" />
+              <rect x="364" y="216" width="38" height="36" rx="3" fill="#ffffff" stroke="#0f766e" />
+              <ellipse cx="326" cy="72" rx="9" ry="11" fill="#ffffff" stroke="#475569" />
+              <rect x="358" y="48" width="46" height="58" fill="#bae6fd" stroke="#0284c7" stroke-dasharray="3 2" />
+
+              <!-- Walls -->
+              <rect x="50" y="42" width="360" height="240" fill="none" stroke="#0f172a" stroke-width="4" />
+              <line x1="302" y1="42" x2="302" y2="148" stroke="#0f172a" stroke-width="3" />
+              <line x1="302" y1="196" x2="302" y2="282" stroke="#0f172a" stroke-width="3" />
+              <line x1="302" y1="162" x2="410" y2="162" stroke="#0f172a" stroke-width="3" />
+              <line x1="312" y1="282" x2="400" y2="282" stroke="#0d9488" stroke-width="5" stroke-dasharray="5 3" />
+
+              <!-- Labels -->
+              <text x="212" y="108" text-anchor="middle" font-size="9.5" font-weight="800" fill="#92400e">DAPUR (3.0×2.0m)</text>
+              <text x="212" y="190" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1e293b">RUANG MAKAN (3.0×2.0m)</text>
+              <text x="356" y="132" text-anchor="middle" font-size="9" font-weight="800" fill="#0369a1">KM 1 (1.8×2.0m)</text>
+              <text x="356" y="192" text-anchor="middle" font-size="9" font-weight="800" fill="#0f766e">RUANG CUCI</text>
+              <text x="356" y="298" text-anchor="middle" font-size="8" font-weight="700" fill="#0d9488">ROSTER BETON</text>
+              <text x="230" y="324" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748b">▼ DEPAN / JALAN (+Z) — Lebar 6.00 m ▼</text>
+            </svg>
+          </div>
+
+          <!-- Lt. 2 -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-sm font-bold text-slate-800">DENAH LANTAI 2 (+3.30 m)</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">24 m² + Balkon + KM Dalam</span>
+            </div>
+            <svg viewBox="0 0 460 340" class="w-full h-auto rounded-xl bg-[#f8fafc] border border-slate-200">
+              <line x1="50" y1="22" x2="410" y2="22" stroke="#0f172a" stroke-width="1.2" />
+              <text x="230" y="15" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">Lebar Belakang: 6.00 m</text>
+              <line x1="25" y1="42" x2="25" y2="282" stroke="#0f172a" stroke-width="1.2" />
+              <text x="16" y="162" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a" transform="rotate(-90 16 162)">Samping: 4.00 m</text>
+
+              <!-- Zones -->
+              <rect x="54" y="48" width="60" height="196" fill="#e2e8f0" stroke="#0284c7" stroke-dasharray="4 2" />
+              <rect x="118" y="42" width="130" height="240" fill="#fef9c3" opacity="0.65" />
+              <rect x="248" y="42" width="162" height="240" fill="#ede9fe" opacity="0.75" />
+              <rect x="320" y="42" width="90" height="90" fill="#bae6fd" />
+              <rect x="50" y="282" width="198" height="44" fill="#dcfce7" stroke="#0f172a" stroke-width="2" />
+
+              <!-- Furniture -->
+              <path d="M126 116 H162 V210 H196 V240 H126 Z" fill="#cbd5e1" stroke="#475569" />
+              <rect x="256" y="48" width="58" height="30" fill="#d6b48c" stroke="#78350f" />
+              <rect x="294" y="160" width="110" height="90" rx="4" fill="#ffffff" stroke="#6d28d9" />
+
+              <!-- Walls -->
+              <rect x="50" y="42" width="360" height="240" fill="none" stroke="#0f172a" stroke-width="4" />
+              <line x1="248" y1="42" x2="248" y2="82" stroke="#0f172a" stroke-width="3" />
+              <line x1="248" y1="122" x2="248" y2="282" stroke="#0f172a" stroke-width="3" />
+              <line x1="320" y1="42" x2="320" y2="132" stroke="#0f172a" stroke-width="3" />
+              <line x1="320" y1="132" x2="410" y2="132" stroke="#0f172a" stroke-width="3" />
+
+              <!-- Labels -->
+              <text x="84" y="148" text-anchor="middle" font-size="8" font-weight="700" fill="#0369a1" transform="rotate(-90 84 148)">VOID TANGGA</text>
+              <text x="182" y="92" text-anchor="middle" font-size="9" font-weight="800" fill="#854d0e">RUANG SANTAI</text>
+              <text x="290" y="148" text-anchor="middle" font-size="9" font-weight="800" fill="#5b21b6">KAMAR TIDUR</text>
+              <text x="365" y="88" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0369a1">KM DALAM</text>
+              <text x="365" y="100" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0284c7">1.5m × 1.5m</text>
+              <text x="149" y="308" text-anchor="middle" font-size="9" font-weight="800" fill="#166534">BALKON DEPAN</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- TAB 2: SKEMA PENGAIRAN (PLUMBING) -->
+        <div id="tab-plumb" class="hidden space-y-5">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Diagram Elevasi Vertikal Shaft Plumbing -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+              <h3 class="text-sm font-extrabold text-slate-800 mb-2">Diagram Elevasi Vertikal — Shaft Plumbing &amp; Bawah Tanah</h3>
+              <svg viewBox="0 0 460 330" class="w-full h-auto rounded-xl bg-slate-900 border border-slate-700">
+                <!-- Floor Levels -->
+                <line x1="20" y1="75" x2="440" y2="75" stroke="#475569" stroke-dasharray="4 3" />
+                <text x="26" y="70" font-size="9" fill="#94a3b8" font-weight="700">ATAP / DAK (+6.2m)</text>
+                <line x1="20" y1="165" x2="440" y2="165" stroke="#475569" stroke-dasharray="4 3" />
+                <text x="26" y="160" font-size="9" fill="#94a3b8" font-weight="700">LANTAI 2 (+3.3m)</text>
+                <line x1="20" y1="255" x2="440" y2="255" stroke="#475569" stroke-width="1.5" />
+                <text x="26" y="250" font-size="9" fill="#cbd5e1" font-weight="700">LANTAI 1 / TANAH (0.0m)</text>
+
+                <!-- Toren 750L -->
+                <rect x="320" y="22" width="60" height="50" rx="8" fill="#0284c7" stroke="#38bdf8" stroke-width="2" />
+                <text x="350" y="48" text-anchor="middle" font-size="8.5" font-weight="800" fill="#ffffff">TOREN</text>
+                <text x="350" y="59" text-anchor="middle" font-size="7.5" fill="#e0f2fe">750 L</text>
+
+                <!-- Water Heater Lt.2 -->
+                <rect x="235" y="100" width="44" height="24" rx="5" fill="#f8fafc" stroke="#ff6b35" stroke-width="2" />
+                <text x="257" y="115" text-anchor="middle" font-size="7.5" font-weight="800" fill="#c2410c">W.HEATER</text>
+
+                <!-- Vertical Shaft Box -->
+                <rect x="332" y="75" width="38" height="180" fill="rgba(56,189,248,0.1)" stroke="#38bdf8" stroke-dasharray="3 2" />
+                <text x="382" y="122" font-size="8.5" font-weight="700" fill="#38bdf8">SHAFT</text>
+                <text x="382" y="133" font-size="8.5" font-weight="700" fill="#38bdf8">PLUMBING</text>
+
+                <!-- Clean Water Pipe (Cyan) -->
+                <path d="M90 245 V230 H342 V72" fill="none" stroke="#00b4d8" stroke-width="3" />
+                <path d="M342 112 H279 M342 145 H220 M342 215 H130" fill="none" stroke="#00b4d8" stroke-width="2.5" />
+
+                <!-- Hot Water Pipe (Orange) -->
+                <path d="M257 124 V148 H315 V225 H260" fill="none" stroke="#ff6b35" stroke-width="2.5" />
+
+                <!-- Grey Water Pipe (Tosca) + Grease Trap -->
+                <path d="M352 155 V272 H175" fill="none" stroke="#2ec4b6" stroke-width="3" />
+                <rect x="195" y="262" width="54" height="24" rx="4" fill="#0f766e" stroke="#2ec4b6" stroke-width="1.5" />
+                <text x="222" y="277" text-anchor="middle" font-size="7" font-weight="800" fill="#ffffff">GREASE TRAP</text>
+                <circle cx="150" cy="285" r="20" fill="#115e59" stroke="#2ec4b6" stroke-width="2" />
+                <text x="150" y="284" text-anchor="middle" font-size="6.5" font-weight="800" fill="#ffffff">SUMUR</text>
+                <text x="150" y="292" text-anchor="middle" font-size="6.5" font-weight="800" fill="#ffffff">RESAPAN</text>
+
+                <!-- Black Water Pipe (Brown) + Bio Septic Tank -->
+                <path d="M362 158 V298 H95" fill="none" stroke="#a45a2a" stroke-width="4" />
+                <rect x="36" y="274" width="66" height="36" rx="10" fill="#ea580c" stroke="#fdba74" stroke-width="2" />
+                <text x="69" y="291" text-anchor="middle" font-size="7" font-weight="800" fill="#ffffff">BIO SEPTIC</text>
+                <text x="69" y="301" text-anchor="middle" font-size="7" font-weight="700" fill="#ffedd5">TANK 1000L</text>
+
+                <!-- PDAM + Pompa -->
+                <rect x="70" y="236" width="42" height="18" rx="3" fill="#0369a1" />
+                <text x="91" y="248" text-anchor="middle" font-size="7" font-weight="800" fill="#ffffff">PDAM</text>
+              </svg>
+            </div>
+
+            <!-- Spesifikasi Pipa Standar SNI -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-800 mb-3">Spesifikasi Instalasi Pengairan (Standar SNI)</h3>
+                <div class="space-y-2 text-xs">
+                  <div class="p-2.5 rounded-xl bg-cyan-50 border border-cyan-200 flex items-start gap-2.5">
+                    <span class="w-3 h-3 rounded-full bg-[#00b4d8] mt-0.5 flex-shrink-0"></span>
+                    <div><strong class="text-slate-900">Air Bersih (PVC AW 3/4" &amp; 1/2"):</strong> Dari PDAM + Pompa ke Toren 750L di dak belakang-kanan, lalu turun gravitasi/booster lewat shaft ke KM 2, KM 1, Mesin Cuci &amp; Dapur.</div>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-orange-50 border border-orange-200 flex items-start gap-2.5">
+                    <span class="w-3 h-3 rounded-full bg-[#ff6b35] mt-0.5 flex-shrink-0"></span>
+                    <div><strong class="text-slate-900">Air Panas (Pipa PPR PN-20 1/2"):</strong> Dari Water Heater Listrik 15L-30L di KM 2 ke keran mixer shower KM 2 dan turun langsung ke shower KM 1.</div>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-teal-50 border border-teal-200 flex items-start gap-2.5">
+                    <span class="w-3 h-3 rounded-full bg-[#2ec4b6] mt-0.5 flex-shrink-0"></span>
+                    <div><strong class="text-slate-900">Air Kotor / Grey Water (PVC D 2" - 3"):</strong> Pembuangan sink dapur melewati <em>Grease Trap</em> agar lemak tidak menyumbat, lalu gabung dengan floor drain KM &amp; mesin cuci menuju Sumur Resapan.</div>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300 flex items-start gap-2.5">
+                    <span class="w-3 h-3 rounded-full bg-[#a45a2a] mt-0.5 flex-shrink-0"></span>
+                    <div><strong class="text-slate-900">Air Limbah / Black Water (PVC AW/D 4"):</strong> Jalur vertikal lurus dari kloset KM 2 ke kloset KM 1 (kemiringan min. 2%) langsung ke Bio Septic Tank di halaman depan.</div>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 flex items-start gap-2.5">
+                    <span class="w-3 h-3 rounded-full bg-[#3a86ff] mt-0.5 flex-shrink-0"></span>
+                    <div><strong class="text-slate-900">Air Hujan (PVC D 3"):</strong> Talang atap miring mengalirkan air hujan ke pipa tegak sudut bangunan menuju saluran drainase depan.</div>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 flex items-start gap-2.5">
+                    <span class="w-3 h-3 rounded-full bg-[#e11d48] mt-0.5 flex-shrink-0"></span>
+                    <div><strong class="text-slate-900">Vent Stack (PVC 2") — BARU:</strong> Pipa vent vertikal dari jalur kloset di shaft naik menembus atap (+0,5m di atas dak, tutup topi vent). Tanpa vent, siraman kloset menyedot air perangkap (siphon) &amp; bau septic balik ke KM.</div>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-300 flex items-start gap-2.5">
+                    <span class="w-3 h-3 rounded-full bg-[#475569] mt-0.5 flex-shrink-0"></span>
+                    <div><strong class="text-slate-900">Bak Kontrol, Cleanout &amp; Gate Valve — BARU:</strong> Bak kontrol di tiap belokan grey/black water di halaman, cleanout di kaki shaft, gate valve air bersih per lantai + check valve sesudah pompa (anti water-hammer &amp; arus balik ke PDAM). Septic ↔ sumur resapan digeser berjauhan (depan-kiri vs depan-kanan, ±3,7m di model 3D); resapan HANYA untuk grey water, bukan air bersih.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: SKEMA KELISTRIKAN (ELECTRICAL) -->
+        <div id="tab-elec" class="hidden space-y-5">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Tabel Pembagian 8 Grup MCB -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-extrabold text-slate-800">Pembagian 8 Grup MCB — Daya PLN 2200 VA</h3>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">MCB Utama 10A + ELCB 30mA + SPD</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-[11px] border-collapse">
+                  <thead>
+                    <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                      <th class="py-2 px-2.5 font-bold">Grup</th>
+                      <th class="py-2 px-2.5 font-bold">MCB</th>
+                      <th class="py-2 px-2.5 font-bold">Kabel NYM</th>
+                      <th class="py-2 px-2.5 font-bold">Beban / Ruangan</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 text-slate-700">
+                    <tr>
+                      <td class="py-2 px-2.5 font-bold text-amber-600">Grup 1</td>
+                      <td class="py-2 px-2.5 font-semibold">4A</td>
+                      <td class="py-2 px-2.5">3 × 1.5 mm²</td>
+                      <td class="py-2 px-2.5">Penerangan Lt.1 (Makan, Dapur, Cuci, KM 1, Teras)</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 px-2.5 font-bold text-amber-600">Grup 2</td>
+                      <td class="py-2 px-2.5 font-semibold">4A</td>
+                      <td class="py-2 px-2.5">3 × 1.5 mm²</td>
+                      <td class="py-2 px-2.5">Penerangan Lt.2 (Santai, Balkon, KT Utama, KM 2)</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 px-2.5 font-bold text-rose-600">Grup 3</td>
+                      <td class="py-2 px-2.5 font-semibold">6A</td>
+                      <td class="py-2 px-2.5">3 × 2.5 mm²</td>
+                      <td class="py-2 px-2.5">Stop Kontak Lt.1 (Kulkas, Dapur, Mesin Cuci, Makan)</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 px-2.5 font-bold text-rose-600">Grup 4</td>
+                      <td class="py-2 px-2.5 font-semibold">6A</td>
+                      <td class="py-2 px-2.5">3 × 2.5 mm²</td>
+                      <td class="py-2 px-2.5">Stop Kontak Lt.2 (TV, Sofa, Nakas Kiri-Kanan, Meja Kerja)</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 px-2.5 font-bold text-purple-600">Grup 5</td>
+                      <td class="py-2 px-2.5 font-semibold">6A</td>
+                      <td class="py-2 px-2.5">3 × 2.5 mm²</td>
+                      <td class="py-2 px-2.5">AC Kamar Tidur saja (dedicated, maks. 1 PK)</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 px-2.5 font-bold text-purple-600">Grup 6</td>
+                      <td class="py-2 px-2.5 font-semibold">6A</td>
+                      <td class="py-2 px-2.5">3 × 2.5 mm²</td>
+                      <td class="py-2 px-2.5">AC Ruang Santai saja (dedicated, maks. 1 PK)</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 px-2.5 font-bold text-purple-600">Grup 7</td>
+                      <td class="py-2 px-2.5 font-semibold">6A</td>
+                      <td class="py-2 px-2.5">3 × 2.5 mm²</td>
+                      <td class="py-2 px-2.5">Water Heater KM 2 saja (dedicated + ELCB 30mA sendiri)</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2 px-2.5 font-bold text-purple-600">Grup 8</td>
+                      <td class="py-2 px-2.5 font-semibold">6A</td>
+                      <td class="py-2 px-2.5">3 × 2.5 mm²</td>
+                      <td class="py-2 px-2.5">Pompa Air + Booster + Radar Toren saja (dedicated)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="mt-3 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900">
+                <strong>Catatan Keamanan PUIL (disempurnakan):</strong> Wajib pasang <strong>Rod Grounding Tembaga</strong> (≥ 2m, resistansi ≤ 5Ω, di depan-kiri dekat KWh Meter), <strong>ELCB/RCBO 30mA</strong> untuk grup basah (Water Heater, Mesin Cuci, KM) dan <strong>SPD</strong> di panel. AC, Water Heater &amp; Pompa TIDAK digabung segrup — 2 AC 1 PK ≈ 1.800W sudah melebihi MCB 6A (1.320W), jadi tiap beban khusus 1 grup dedicated. MCB utama tetap 10A, beban puncak diatur faktor kebersamaan.
+              </div>
+            </div>
+
+            <!-- Diagram Singkat Jalur Kelistrikan -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+              <h3 class="text-sm font-extrabold text-slate-800 mb-2">Skema Distribusi Panel &amp; Jalur Konduit</h3>
+              <svg viewBox="0 0 460 280" class="w-full h-auto rounded-xl bg-slate-900 border border-slate-700">
+                <!-- PLN KWh Meter -->
+                <rect x="24" y="105" width="76" height="54" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2" />
+                <text x="62" y="128" text-anchor="middle" font-size="9" font-weight="800" fill="#fbbf24">KWh METER</text>
+                <text x="62" y="142" text-anchor="middle" font-size="8" fill="#cbd5e1">PLN 2200 VA</text>
+
+                <!-- Grounding -->
+                <line x1="62" y1="159" x2="62" y2="215" stroke="#22c55e" stroke-width="2.5" />
+                <line x1="48" y1="215" x2="76" y2="215" stroke="#22c55e" stroke-width="2.5" />
+                <line x1="53" y1="222" x2="71" y2="222" stroke="#22c55e" stroke-width="2" />
+                <line x1="58" y1="229" x2="66" y2="229" stroke="#22c55e" stroke-width="2" />
+                <text x="62" y="246" text-anchor="middle" font-size="8" font-weight="700" fill="#4ade80">GROUNDING</text>
+
+                <!-- Box MCB -->
+                <line x1="100" y1="132" x2="152" y2="132" stroke="#ffffff" stroke-width="3" />
+                <rect x="152" y="92" width="84" height="80" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
+                <text x="194" y="124" text-anchor="middle" font-size="9.5" font-weight="800" fill="#ffffff">BOX MCB</text>
+                <text x="194" y="138" text-anchor="middle" font-size="8" fill="#38bdf8">8 GRUP + ELCB + SPD</text>
+                <text x="194" y="152" text-anchor="middle" font-size="7.5" fill="#94a3b8">(Dekat Tangga)</text>
+
+                <!-- Branch 1: Penerangan -->
+                <path d="M236 108 H290 V52 H322" fill="none" stroke="#ffd166" stroke-width="2.5" />
+                <rect x="322" y="34" width="118" height="36" rx="6" fill="#422006" stroke="#ffd166" />
+                <text x="381" y="50" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fde047">PENERANGAN</text>
+                <text x="381" y="61" text-anchor="middle" font-size="7.5" fill="#fef08a">Lampu &amp; Saklar Lt.1-2</text>
+
+                <!-- Branch 2: Stop Kontak -->
+                <path d="M236 132 H322" fill="none" stroke="#ef476f" stroke-width="2.5" />
+                <rect x="322" y="114" width="118" height="36" rx="6" fill="#4c0519" stroke="#ef476f" />
+                <text x="381" y="130" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fda4af">STOP KONTAK</text>
+                <text x="381" y="141" text-anchor="middle" font-size="7.5" fill="#fecdd3">Dapur, TV, Nakas, Cuci</text>
+
+                <!-- Branch 3: Beban Khusus -->
+                <path d="M236 156 H290 V212 H322" fill="none" stroke="#b5179e" stroke-width="2.5" />
+                <rect x="322" y="194" width="118" height="36" rx="6" fill="#3b0764" stroke="#d946ef" />
+                <text x="381" y="210" text-anchor="middle" font-size="8.5" font-weight="800" fill="#f0abfc">BEBAN KHUSUS</text>
+                <text x="381" y="221" text-anchor="middle" font-size="7.5" fill="#f5d0fe">AC KT • AC Santai • WH • Pompa — semua dedicated</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Three.js Application Script -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. ARCHITECTURAL CONSTANTS & STATE
+      // X = -3.0..+3.0 (Lebar Depan-Belakang 6.0m)
+      // Z = -2.0..+2.0 (Kedalaman Samping 4.0m)
+      // Y: Ground=0, Lt.1=0.15..3.15, Slab=3.15..3.30, Lt.2=3.30..6.20, Roof=6.20+
+      // =========================================================================
+      const HOUSE = {
+        W: 6.0, D: 4.0, wallT: 0.14,
+        f1Y: 0.15, f1H: 3.00, slabT: 0.15,
+        f2Y: 3.30, f2H: 2.90, roofBaseY: 6.20
+      };
+
+      const state = {
+        showRoof: true,
+        showFloor2: true,
+        cutaway: false,
+        xray: false,
+        showLabels: true,
+        nightMode: false,
+        showPlumbing: false,
+        showElectrical: false,
+        plumbSub: { bersih: true, panas: true, kotor: true, limbah: true, hujan: true },
+        elecSub: { penerangan: true, stopkontak: true, khusus: true },
+        panelOpen: window.innerWidth >= 640
+      };
+
+      let scene, camera, renderer, controls;
+      let roofGroup, floor2Group, floor1Group, exteriorBaseGroup, dimensionGroup, starsPoints;
+      let plumbingGroup, electricalGroup;
+      const plumbGroups = {};
+      const elecGroups = {};
+
+      const cutawayHideMeshes = [];
+      const xrayMaterials = [];
+      const nightLights = [];
+      const emissiveFixtures = [];
+      const labelItems = [];
+      const flowParticles = []; // { mesh, curve, speed, offset, groupKey, category }
+
+      const camAnim = {
+        active: false, startTime: 0, duration: 800,
+        fromPos: new THREE.Vector3(), toPos: new THREE.Vector3(),
+        fromTarget: new THREE.Vector3(), toTarget: new THREE.Vector3()
+      };
+
+      let hemiLight, sunLight, fillLight;
+
+      // =========================================================================
+      // 2. PROCEDURAL TEXTURES & MATERIALS
+      // =========================================================================
+      function createWoodTexture(baseHex, grainHex, plankLines = true, rx = 2, ry = 2) {
+        const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = baseHex; ctx.fillRect(0, 0, 256, 256);
+        ctx.strokeStyle = grainHex;
+        for (let i = 0; i < 90; i++) {
+          ctx.globalAlpha = 0.06 + Math.random() * 0.08;
+          ctx.lineWidth = 1 + Math.random() * 1.8;
+          const y = Math.random() * 256;
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(256, y + (Math.random() - 0.5) * 6); ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+        if (plankLines) {
+          ctx.strokeStyle = 'rgba(45,25,12,0.22)'; ctx.lineWidth = 1.5;
+          for (let i = 0; i < 6; i++) {
+            const py = (i * 256) / 6;
+            ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(256, py); ctx.stroke();
+          }
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(rx, ry);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      function createTileTexture(bgHex, groutHex, tiles = 6, rx = 2, ry = 2) {
+        const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = bgHex; ctx.fillRect(0, 0, 256, 256);
+        const step = 256 / tiles;
+        ctx.strokeStyle = groutHex; ctx.lineWidth = 2;
+        for (let i = 0; i <= tiles; i++) {
+          const p = i * step;
+          ctx.beginPath(); ctx.moveTo(p, 0); ctx.lineTo(p, 256); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, p); ctx.lineTo(256, p); ctx.stroke();
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(rx, ry);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      let MAT = {};
+      function buildMaterials() {
+        const floor1TileTex = createTileTexture('#eceae4', '#d1cec6', 4, 4, 3);
+        const bathTileTex = createTileTexture('#dbe4ee', '#b0c4d8', 6, 2, 2);
+        const oakFloorTex = createWoodTexture('#c89d6c', '#8c5e35', true, 4, 3);
+        const teakTex = createWoodTexture('#a87344', '#6b4222', false, 2, 2);
+        const darkWoodTex = createWoodTexture('#6e4b30', '#402816', false, 1.5, 1.5);
+        const pavingTex = createTileTexture('#c5c3bc', '#9c9990', 6, 5, 2.5);
+
+        MAT = {
+          wallExt: new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.88 }),
+          wallInt: new THREE.MeshStandardMaterial({ color: 0xf7f5f0, roughness: 0.9 }),
+          wallStone: new THREE.MeshStandardMaterial({ color: 0x8a8882, roughness: 0.92 }),
+          concrete: new THREE.MeshStandardMaterial({ color: 0xc9c6be, roughness: 0.9 }),
+          slabEdge: new THREE.MeshStandardMaterial({ color: 0xd8d5ce, roughness: 0.82 }),
+          floor1Tile: new THREE.MeshStandardMaterial({ map: floor1TileTex, roughness: 0.35 }),
+          bathTile: new THREE.MeshStandardMaterial({ map: bathTileTex, roughness: 0.3 }),
+          oakFloor: new THREE.MeshStandardMaterial({ map: oakFloorTex, roughness: 0.45 }),
+          teakWood: new THREE.MeshStandardMaterial({ map: teakTex, roughness: 0.55 }),
+          darkWood: new THREE.MeshStandardMaterial({ map: darkWoodTex, roughness: 0.5 }),
+          charcoalMetal: new THREE.MeshStandardMaterial({ color: 0x262b33, roughness: 0.4, metalness: 0.6 }),
+          roofMetal: new THREE.MeshStandardMaterial({ color: 0x2c323b, roughness: 0.48, metalness: 0.5 }),
+          chrome: new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.15, metalness: 0.9 }),
+          stainless: new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.25, metalness: 0.75 }),
+          whiteCeramic: new THREE.MeshStandardMaterial({ color: 0xfcfcfc, roughness: 0.2 }),
+          marbleTop: new THREE.MeshStandardMaterial({ color: 0xf7f7f5, roughness: 0.2 }),
+          cabinetWhite: new THREE.MeshStandardMaterial({ color: 0xf5f5f2, roughness: 0.45 }),
+          glass: new THREE.MeshPhysicalMaterial({ color: 0xd9eef8, transparent: true, opacity: 0.32, roughness: 0.06, depthWrite: false }),
+          mirror: new THREE.MeshStandardMaterial({ color: 0xdbeafe, roughness: 0.04, metalness: 0.95 }),
+          sofaFabric: new THREE.MeshStandardMaterial({ color: 0xb8b4aa, roughness: 0.9 }),
+          cushionWarm: new THREE.MeshStandardMaterial({ color: 0xd9a066, roughness: 0.88 }),
+          cushionTeal: new THREE.MeshStandardMaterial({ color: 0x4f7f82, roughness: 0.88 }),
+          rug: new THREE.MeshStandardMaterial({ color: 0xdfd7cb, roughness: 0.95 }),
+          bedSheet: new THREE.MeshStandardMaterial({ color: 0xfafaf8, roughness: 0.85 }),
+          bedBlanket: new THREE.MeshStandardMaterial({ color: 0x6b8e9b, roughness: 0.88 }),
+          leafGreen: new THREE.MeshStandardMaterial({ color: 0x3b7a42, roughness: 0.65 }),
+          paving: new THREE.MeshStandardMaterial({ map: pavingTex, roughness: 0.88 }),
+          grass: new THREE.MeshStandardMaterial({ color: 0x7ba15b, roughness: 0.95 }),
+          rosterConcrete: new THREE.MeshStandardMaterial({ color: 0xdcd9d0, roughness: 0.85 }),
+
+          // MEP Plumbing Materials
+          pipeBersih: new THREE.MeshStandardMaterial({ color: 0x00b4d8, roughness: 0.25, metalness: 0.15, emissive: 0x004e64, emissiveIntensity: 0.25 }),
+          pipePanas: new THREE.MeshStandardMaterial({ color: 0xff6b35, roughness: 0.25, metalness: 0.15, emissive: 0x7c2d12, emissiveIntensity: 0.3 }),
+          pipeKotor: new THREE.MeshStandardMaterial({ color: 0x2ec4b6, roughness: 0.3, metalness: 0.1, emissive: 0x115e59, emissiveIntensity: 0.2 }),
+          pipeLimbah: new THREE.MeshStandardMaterial({ color: 0xa45a2a, roughness: 0.35, metalness: 0.1, emissive: 0x451a03, emissiveIntensity: 0.2 }),
+          pipeHujan: new THREE.MeshStandardMaterial({ color: 0x3a86ff, roughness: 0.25, metalness: 0.15, emissive: 0x1e3a8a, emissiveIntensity: 0.25 }),
+
+          // MEP Electrical Materials
+          wirePenerangan: new THREE.MeshStandardMaterial({ color: 0xffd166, roughness: 0.3, emissive: 0xb45309, emissiveIntensity: 0.35 }),
+          wireStopKontak: new THREE.MeshStandardMaterial({ color: 0xef476f, roughness: 0.3, emissive: 0x881337, emissiveIntensity: 0.35 }),
+          wireKhusus: new THREE.MeshStandardMaterial({ color: 0xb5179e, roughness: 0.3, emissive: 0x581c87, emissiveIntensity: 0.4 }),
+          wireGround: new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.3, emissive: 0x14532d, emissiveIntensity: 0.35 })
+        };
+
+        // Materials that become semi-transparent in X-Ray MEP Mode
+        [
+          MAT.wallExt, MAT.wallInt, MAT.wallStone, MAT.concrete, MAT.slabEdge,
+          MAT.floor1Tile, MAT.bathTile, MAT.oakFloor, MAT.paving, MAT.grass,
+          MAT.roofMetal, MAT.rosterConcrete
+        ].forEach((m) => xrayMaterials.push(m));
+      }
+
+      // =========================================================================
+      // 3. HELPER BUILDERS
+      // =========================================================================
+      function addBox(parent, w, h, d, mat, x, y, z, shadow = true, tag = null) {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+        mesh.position.set(x, y, z);
+        if (shadow) { mesh.castShadow = true; mesh.receiveShadow = true; }
+        parent.add(mesh);
+        if (tag === 'cutawayHide') cutawayHideMeshes.push(mesh);
+        return mesh;
+      }
+
+      function createEmissiveGlow(parent, geometry, colorHex, x, y, z, baseEmissive = 0.25, nightEmissive = 2.2) {
+        const mat = new THREE.MeshStandardMaterial({
+          color: 0xfff8eb, emissive: new THREE.Color(colorHex), emissiveIntensity: baseEmissive, roughness: 0.3
+        });
+        const mesh = new THREE.Mesh(geometry, mat);
+        mesh.position.set(x, y, z);
+        parent.add(mesh);
+        emissiveFixtures.push({ mat, dayIntensity: baseEmissive, nightIntensity: nightEmissive });
+        return mesh;
+      }
+
+      function addNightPointLight(parent, color, x, y, z, nightIntensity, distance = 5.5) {
+        const light = new THREE.PointLight(color, 0.0, distance, 1.8);
+        light.position.set(x, y, z);
+        parent.add(light);
+        nightLights.push({ light, nightIntensity });
+        return light;
+      }
+
+      // Helper to build a smooth 3D pipe/conduit path + animated flow particles
+      function addPipeRun(parent, pointsArr, radius, mat, particleColor, category, groupKey, speed = 0.28, numParticles = 3) {
+        const vecs = pointsArr.map((p) => new THREE.Vector3(p[0], p[1], p[2]));
+        const curve = new THREE.CurvePath();
+        for (let i = 0; i < vecs.length - 1; i++) {
+          curve.add(new THREE.LineCurve3(vecs[i], vecs[i + 1]));
+        }
+        const totalLen = curve.getLength();
+        const segs = Math.max(12, Math.round(totalLen * 10));
+        const tubeGeo = new THREE.TubeGeometry(curve, segs, radius, 8, false);
+        const tube = new THREE.Mesh(tubeGeo, mat);
+        parent.add(tube);
+
+        // Add joints/elbows at corners
+        for (let i = 1; i < vecs.length - 1; i++) {
+          const joint = new THREE.Mesh(new THREE.SphereGeometry(radius * 1.25, 8, 8), mat);
+          joint.position.copy(vecs[i]);
+          parent.add(joint);
+        }
+
+        // Animated Flow Particles
+        const pMat = new THREE.MeshBasicMaterial({ color: particleColor });
+        const pGeo = new THREE.SphereGeometry(radius * 1.55, 8, 8);
+        for (let i = 0; i < numParticles; i++) {
+          const pMesh = new THREE.Mesh(pGeo, pMat);
+          parent.add(pMesh);
+          flowParticles.push({
+            mesh: pMesh,
+            curve,
+            speed: speed / Math.max(1.2, totalLen * 0.45),
+            offset: i / numParticles,
+            category,
+            groupKey
+          });
+        }
+      }
+
+      // =========================================================================
+      // 4. ENVIRONMENT, GARDEN, STARS & 3D DIMENSION LINES
+      // =========================================================================
+      function buildEnvironment() {
+        exteriorBaseGroup = new THREE.Group();
+        scene.add(exteriorBaseGroup);
+
+        // Ground plane (y = 0)
+        const grass = new THREE.Mesh(new THREE.PlaneGeometry(32, 32), MAT.grass);
+        grass.rotation.x = -Math.PI / 2;
+        grass.position.y = -0.02;
+        grass.receiveShadow = true;
+        exteriorBaseGroup.add(grass);
+
+        // Front Paving Apron (z = +2.0 to +4.5)
+        addBox(exteriorBaseGroup, 8.6, 0.04, 2.5, MAT.paving, 0, -0.01, 3.25, false);
+
+        // Front Terrace Step
+        addBox(exteriorBaseGroup, 3.1, 0.14, 0.85, MAT.concrete, -0.65, 0.07, 2.425, true);
+        addBox(exteriorBaseGroup, 2.96, 0.02, 0.78, MAT.teakWood, -0.65, 0.145, 2.425, true);
+
+        // Night Starfield
+        const starCount = 400;
+        const starPos = new Float32Array(starCount * 3);
+        for (let i = 0; i < starCount; i++) {
+          const theta = Math.random() * Math.PI * 2;
+          const phi = Math.random() * Math.PI * 0.44;
+          const rad = 36 + Math.random() * 12;
+          starPos[i * 3] = rad * Math.sin(phi) * Math.cos(theta);
+          starPos[i * 3 + 1] = rad * Math.cos(phi) + 4;
+          starPos[i * 3 + 2] = rad * Math.sin(phi) * Math.sin(theta);
+        }
+        const starGeo = new THREE.BufferGeometry();
+        starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+        starsPoints = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.18, transparent: true, opacity: 0.85 }));
+        starsPoints.visible = false;
+        scene.add(starsPoints);
+      }
+
+      function buildDimensionLines() {
+        dimensionGroup = new THREE.Group();
+        scene.add(dimensionGroup);
+        const tickMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
+
+        function addDimBar(x1, z1, x2, z2) {
+          const y = 0.05;
+          const len = Math.hypot(x2 - x1, z2 - z1);
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(len, 0.025, 0.045), tickMat);
+          bar.position.set((x1 + x2) / 2, y, (z1 + z2) / 2);
+          bar.rotation.y = -Math.atan2(z2 - z1, x2 - x1);
+          dimensionGroup.add(bar);
+        }
+
+        addDimBar(-3.0, 3.65, 3.0, 3.65);
+        addDimBar(-3.0, -2.55, 3.0, -2.55);
+        addDimBar(3.65, -2.0, 3.65, 2.0);
+
+        registerLabel('Lebar Depan: 6.0 m', new THREE.Vector3(0, 0.22, 3.90), 'dim', 'always');
+        registerLabel('Lebar Belakang: 6.0 m', new THREE.Vector3(0, 0.22, -2.80), 'dim', 'always');
+        registerLabel('Samping: 4.0 m', new THREE.Vector3(3.98, 0.22, 0), 'dim', 'always');
+      }
+
+      // =========================================================================
+      // 5. LANTAI 1 (6.0m x 4.0m)
+      // =========================================================================
+      function buildFloor1() {
+        floor1Group = new THREE.Group();
+        scene.add(floor1Group);
+        const Y0 = HOUSE.f1Y, H = HOUSE.f1H, T = HOUSE.wallT;
+
+        // Foundation & Floor
+        addBox(floor1Group, 6.0, 0.15, 4.0, MAT.concrete, 0, 0.075, 0, true);
+        addBox(floor1Group, 5.88, 0.012, 3.88, MAT.floor1Tile, 0, Y0 + 0.006, 0, false);
+        addBox(floor1Group, 2.13, 0.010, 1.83, MAT.bathTile, 1.865, Y0 + 0.014, -1.015, false);
+
+        // Left & Back Walls
+        addBox(floor1Group, T, H, 4.0, MAT.wallExt, -2.93, Y0 + H / 2, 0, true);
+        addBox(floor1Group, 5.72, H, T, MAT.wallExt, 0, Y0 + H / 2, -1.93, true);
+
+        // Right Wall (Cutaway)
+        addBox(floor1Group, T, H, 4.0, MAT.wallExt, 2.93, Y0 + H / 2, 0, true, 'cutawayHide');
+
+        // Front Wall (Cutaway)
+        const f1Front = new THREE.Group();
+        addBox(f1Front, 0.94, H, T, MAT.wallExt, -2.39, Y0 + H / 2, 1.93, true);
+        addBox(f1Front, 0.96, H - 0.04, 0.04, MAT.wallStone, -2.42, Y0 + H / 2, 2.01, true);
+        // Door
+        addBox(f1Front, 0.90, H - 2.22, T, MAT.wallExt, -1.47, Y0 + 2.61, 1.93, true);
+        addBox(f1Front, 0.82, 2.18, 0.055, MAT.teakWood, -1.47, Y0 + 1.10, 1.93, true);
+        // Dining Window
+        addBox(f1Front, 0.26, H, T, MAT.wallExt, -0.89, Y0 + H / 2, 1.93, true);
+        addBox(f1Front, 1.44, 0.65, T, MAT.wallExt, -0.04, Y0 + 0.325, 1.93, true);
+        addBox(f1Front, 1.44, H - 2.22, T, MAT.wallExt, -0.04, Y0 + 2.61, 1.93, true);
+        addBox(f1Front, 1.40, 1.50, 0.02, MAT.glass, -0.04, Y0 + 1.435, 1.93, false);
+        // Laundry Roster Beton
+        addBox(f1Front, 0.28, H, T, MAT.wallExt, 0.82, Y0 + H / 2, 1.93, true);
+        addBox(f1Front, 1.80, 0.85, T, MAT.wallExt, 1.86, Y0 + 0.425, 1.93, true);
+        addBox(f1Front, 1.80, H - 2.45, T, MAT.wallExt, 1.86, Y0 + 2.725, 1.93, true);
+        addBox(f1Front, 0.18, H, T, MAT.wallExt, 2.85, Y0 + H / 2, 1.93, true);
+        for (let r = 0; r < 6; r++) {
+          for (let c = 0; c < 7; c++) {
+            addBox(f1Front, 0.22, 0.03, 0.12, MAT.rosterConcrete, 1.10 + c * 0.25, Y0 + 0.98 + r * 0.25, 1.93, false);
+            addBox(f1Front, 0.03, 0.22, 0.12, MAT.rosterConcrete, 1.10 + c * 0.25, Y0 + 0.98 + r * 0.25, 1.93, false);
+          }
+        }
+        floor1Group.add(f1Front);
+        cutawayHideMeshes.push(f1Front);
+
+        // Service Partition Wall at x = +0.80 & Bathroom Partition at z = -0.10
+        addBox(floor1Group, 0.11, H, 1.55, MAT.wallInt, 0.80, Y0 + H / 2, -1.125, true);
+        addBox(floor1Group, 0.11, H, 1.48, MAT.wallInt, 0.80, Y0 + H / 2, 1.19, true);
+        addBox(floor1Group, 1.32, H, 0.11, MAT.wallInt, 2.26, Y0 + H / 2, -0.10, true);
+
+        // Staircase (Left x = -2.50)
+        for (let i = 0; i < 14; i++) {
+          addBox(floor1Group, 0.72, 0.045, 0.22, MAT.teakWood, -2.50, Y0 + (i + 1) * (3.15 / 14), 1.42 - (i + 0.5) * (2.84 / 14), true);
+        }
+        // Under-stair cabinet
+        addBox(floor1Group, 0.68, 1.4, 1.4, MAT.cabinetWhite, -2.50, Y0 + 0.7, -0.55, true);
+
+        // Dining Table + 4 Chairs
+        addBox(floor1Group, 1.32, 0.048, 0.78, MAT.teakWood, -0.55, Y0 + 0.75, 0.98, true);
+        [[-0.86, 0.48], [-0.24, 0.48], [-0.86, 1.48], [-0.24, 1.48]].forEach(([cx, cz]) => {
+          addBox(floor1Group, 0.40, 0.46, 0.40, MAT.sofaFabric, cx, Y0 + 0.23, cz, true);
+        });
+        createEmissiveGlow(floor1Group, new THREE.SphereGeometry(0.06, 10, 10), 0xffcb80, -0.55, Y0 + 2.15, 0.98, 0.35);
+        addNightPointLight(floor1Group, 0xffc87a, -0.55, Y0 + 2.15, 0.98, 1.3, 6.0);
+
+        // Kitchen L-Set, Stove, Sink, Fridge
+        addBox(floor1Group, 2.06, 0.82, 0.56, MAT.teakWood, -0.95, Y0 + 0.41, -1.58, true);
+        addBox(floor1Group, 2.08, 0.045, 0.60, MAT.marbleTop, -0.95, Y0 + 0.84, -1.57, true);
+        addBox(floor1Group, 0.56, 0.82, 0.88, MAT.teakWood, -1.70, Y0 + 0.41, -0.86, true);
+        addBox(floor1Group, 0.68, 0.03, 0.42, MAT.charcoalMetal, -0.84, Y0 + 0.88, -1.57, true);
+        addBox(floor1Group, 0.42, 0.02, 0.54, MAT.stainless, -1.69, Y0 + 0.86, -0.86, false);
+        addBox(floor1Group, 0.62, 1.74, 0.60, MAT.stainless, 0.42, Y0 + 0.87, -1.54, true);
+        addNightPointLight(floor1Group, 0xffe0b2, -0.65, Y0 + 2.45, -1.05, 1.0, 5.0);
+
+        // Laundry: Washing Machine + Folding Table
+        addBox(floor1Group, 0.58, 0.85, 0.60, MAT.whiteCeramic, 2.54, Y0 + 0.435, 0.92, true);
+        addBox(floor1Group, 0.56, 0.82, 0.68, MAT.teakWood, 2.54, Y0 + 0.41, 0.26, true);
+
+        // KM 1: Toilet, Sink + LED Mirror, Glass Shower
+        addBox(floor1Group, 0.38, 0.42, 0.44, MAT.whiteCeramic, 1.42, Y0 + 0.22, -1.58, true);
+        addBox(floor1Group, 0.34, 0.24, 0.48, MAT.teakWood, 1.02, Y0 + 0.72, -0.92, true);
+        addBox(floor1Group, 0.02, 2.0, 1.05, MAT.glass, 2.02, Y0 + 1.02, -1.32, false);
+        const led1 = new THREE.TorusGeometry(0.24, 0.015, 8, 24); led1.rotateY(Math.PI / 2);
+        createEmissiveGlow(floor1Group, led1, 0xe0f2fe, 0.87, Y0 + 1.40, -0.92, 0.4, 2.4);
+        addNightPointLight(floor1Group, 0xfff2d6, 1.85, Y0 + 2.65, -1.05, 0.9, 4.0);
+
+        // Labels Lt.1
+        registerLabel('Ruang Makan', new THREE.Vector3(-0.65, Y0 + 1.35, 1.05), 'room', 'floor1', '#f59e0b');
+        registerLabel('Dapur', new THREE.Vector3(-0.65, Y0 + 1.55, -1.05), 'room', 'floor1', '#ea580c');
+        registerLabel('Ruang Cuci', new THREE.Vector3(1.85, Y0 + 1.45, 0.95), 'room', 'floor1', '#0d9488');
+        registerLabel('KM 1', new THREE.Vector3(1.85, Y0 + 1.55, -1.05), 'room', 'floor1', '#0284c7');
+      }
+
+      // =========================================================================
+      // 6. LANTAI 2 (6.0m x 4.0m + Balkon + KM Dalam)
+      // =========================================================================
+      function buildFloor2() {
+        floor2Group = new THREE.Group();
+        scene.add(floor2Group);
+        const Y0 = HOUSE.f2Y, H = HOUSE.f2H, T = HOUSE.wallT;
+
+        // Slab with Stair Void
+        addBox(floor2Group, 5.10, HOUSE.slabT, 4.0, MAT.slabEdge, 0.45, 3.225, 0, true);
+        addBox(floor2Group, 0.90, HOUSE.slabT, 0.55, MAT.slabEdge, -2.55, 3.225, -1.725, true);
+        addBox(floor2Group, 0.90, HOUSE.slabT, 0.55, MAT.slabEdge, -2.55, 3.225, 1.725, true);
+        addBox(floor2Group, 4.98, 0.015, 3.88, MAT.oakFloor, 0.41, Y0 + 0.008, 0, false);
+
+        // Exterior Walls Lt.2
+        addBox(floor2Group, T, H, 4.0, MAT.wallExt, -2.93, Y0 + H / 2, 0, true);
+        addBox(floor2Group, 5.72, H, T, MAT.wallExt, 0, Y0 + H / 2, -1.93, true);
+        addBox(floor2Group, T, H, 4.0, MAT.wallExt, 2.93, Y0 + H / 2, 0, true, 'cutawayHide');
+
+        // Front Wall Lt.2 (Cutaway)
+        const f2Front = new THREE.Group();
+        addBox(f2Front, 0.50, H, T, MAT.wallExt, -2.61, Y0 + H / 2, 1.93, true);
+        for (let i = 0; i < 4; i++) addBox(f2Front, 0.045, 2.8, 0.07, MAT.teakWood, -2.82 + i * 0.12, Y0 + H / 2, 2.02, true);
+        addBox(f2Front, 2.14, 2.22, 0.02, MAT.glass, -1.27, Y0 + 1.13, 1.93, false);
+        addBox(f2Front, 2.18, H - 2.28, T, MAT.wallExt, -1.27, Y0 + 2.59, 1.93, true);
+        addBox(f2Front, 0.60, H, T, MAT.wallExt, 0.12, Y0 + H / 2, 1.93, true);
+        addBox(f2Front, 2.04, 0.72, T, MAT.wallExt, 1.44, Y0 + 0.36, 1.93, true);
+        addBox(f2Front, 2.00, 1.50, 0.02, MAT.glass, 1.44, Y0 + 1.50, 1.93, false);
+        addBox(f2Front, 2.04, H - 2.28, T, MAT.wallExt, 1.44, Y0 + 2.59, 1.93, true);
+        addBox(f2Front, 0.48, H, T, MAT.wallExt, 2.70, Y0 + H / 2, 1.93, true);
+        for (let i = 0; i < 5; i++) addBox(f2Front, 0.04, 2.1, 0.08, MAT.teakWood, 2.05 + i * 0.15, Y0 + 1.50, 2.05, true);
+        floor2Group.add(f2Front);
+        cutawayHideMeshes.push(f2Front);
+
+        // Partition Wall X = 0.0
+        addBox(floor2Group, 0.11, H, 0.58, MAT.wallInt, 0.0, Y0 + H / 2, -1.64, true);
+        addBox(floor2Group, 0.11, H, 2.58, MAT.wallInt, 0.0, Y0 + H / 2, 0.64, true);
+
+        // Balcony Front
+        addBox(floor2Group, 3.26, HOUSE.slabT, 0.85, MAT.slabEdge, -1.35, 3.225, 2.425, true);
+        addBox(floor2Group, 3.20, 0.90, 0.02, MAT.glass, -1.35, Y0 + 0.46, 2.82, false);
+        addBox(floor2Group, 3.26, 0.045, 0.05, MAT.charcoalMetal, -1.35, Y0 + 0.94, 2.82, true);
+
+        // Ruang Santai Keluarga (Sofa L, Coffee Table, TV + WPC)
+        addBox(floor2Group, 0.68, 0.34, 1.65, MAT.sofaFabric, -1.62, Y0 + 0.21, 0.32, true);
+        addBox(floor2Group, 0.65, 0.34, 0.62, MAT.sofaFabric, -0.96, Y0 + 0.21, 0.84, true);
+        addBox(floor2Group, 0.04, 0.72, 1.24, MAT.charcoalMetal, -0.10, Y0 + 1.28, 0.35, true);
+        addNightPointLight(floor2Group, 0xffca80, -1.05, Y0 + 2.40, 0.25, 1.2, 6.0);
+
+        // Kamar Tidur Utama (Queen Bed, Wardrobe, Nakas, TV)
+        addBox(floor2Group, 1.24, 2.55, 0.52, MAT.teakWood, 0.78, Y0 + 1.28, -1.60, true);
+        addBox(floor2Group, 1.98, 0.36, 1.60, MAT.bedSheet, 1.85, Y0 + 0.22, 0.68, true);
+        addBox(floor2Group, 1.16, 0.38, 1.62, MAT.bedBlanket, 1.47, Y0 + 0.23, 0.68, true);
+        addBox(floor2Group, 0.04, 0.68, 1.18, MAT.charcoalMetal, 0.08, Y0 + 1.32, 0.68, true);
+        addNightPointLight(floor2Group, 0xffc175, 1.50, Y0 + 2.25, 0.65, 1.1, 5.5);
+
+        // KM Dalam (KM 2: 1.5m x 1.5m at X=+1.5..+3.0, Z=-2.0..-0.5)
+        addBox(floor2Group, 1.36, 0.016, 1.36, MAT.bathTile, 2.18, Y0 + 0.016, -1.18, false);
+        addBox(floor2Group, 1.44, H, 0.11, MAT.wallInt, 2.18, Y0 + H / 2, -0.50, true);
+        addBox(floor2Group, 0.11, H, 0.60, MAT.wallInt, 1.50, Y0 + H / 2, -1.60, true);
+        addBox(floor2Group, 0.36, 0.40, 0.42, MAT.whiteCeramic, 1.85, Y0 + 0.22, -1.62, true);
+        addBox(floor2Group, 0.02, 2.0, 0.72, MAT.glass, 2.18, Y0 + 1.03, -1.50, false);
+        addBox(floor2Group, 0.56, 0.24, 0.34, MAT.teakWood, 2.32, Y0 + 0.72, -0.73, true);
+        const led2 = new THREE.TorusGeometry(0.24, 0.014, 8, 24);
+        createEmissiveGlow(floor2Group, led2, 0xe0f2fe, 2.32, Y0 + 1.40, -0.57, 0.4, 2.4);
+        addNightPointLight(floor2Group, 0xfff2d6, 2.20, Y0 + 2.55, -1.18, 0.9, 4.0);
+
+        registerLabel('Ruang Santai', new THREE.Vector3(-1.05, Y0 + 1.55, 0.25), 'room', 'floor2', '#10b981');
+        registerLabel('Kamar Tidur', new THREE.Vector3(1.50, Y0 + 1.65, 0.75), 'room', 'floor2', '#8b5cf6');
+        registerLabel('KM Dalam (KM 2)', new THREE.Vector3(2.25, Y0 + 1.55, -1.25), 'room', 'floor2', '#0284c7');
+        registerLabel('Balkon', new THREE.Vector3(-1.35, Y0 + 1.15, 2.48), 'room', 'floor2', '#0ea5e9');
+      }
+
+      // =========================================================================
+      // 7. ROOF (Monopitch + Dak Beton Belakang-Kanan untuk Toren)
+      // =========================================================================
+      function buildRoof() {
+        roofGroup = new THREE.Group();
+        scene.add(roofGroup);
+        const baseY = HOUSE.roofBaseY;
+        const slopeAngle = Math.atan2(0.85, 4.0);
+
+        // Flat Concrete Roof Deck at back-right for Toren (x: +1.3..+3.0, z: -2.0..-0.4)
+        addBox(roofGroup, 1.75, 0.16, 1.65, MAT.concrete, 2.15, baseY + 0.08, -1.20, true);
+
+        // Main Sloped Roof Deck
+        const roofDeck = new THREE.Group();
+        roofDeck.position.set(0, baseY + 0.56, 0.35);
+        roofDeck.rotation.x = -slopeAngle;
+        addBox(roofDeck, 7.06, 0.05, 5.82, MAT.teakWood, 0, -0.09, 0, true);
+        addBox(roofDeck, 7.16, 0.16, 5.92, MAT.charcoalMetal, 0, 0.01, 0, true);
+        addBox(roofDeck, 7.18, 0.05, 5.96, MAT.roofMetal, 0, 0.11, 0, true);
+        roofGroup.add(roofDeck);
+      }
+
+      // =========================================================================
+      // 8. DESAIN PENGAIRAN (PLUMBING) 3D + ANIMATED FLOW PARTICLES
+      // =========================================================================
+      function buildPlumbing() {
+        plumbingGroup = new THREE.Group();
+        plumbingGroup.visible = false;
+        scene.add(plumbingGroup);
+
+        ['bersih', 'panas', 'kotor', 'limbah', 'hujan'].forEach((k) => {
+          plumbGroups[k] = new THREE.Group();
+          plumbingGroup.add(plumbGroups[k]);
+        });
+
+        // --- 1. AIR BERSIH (Cyan #00b4d8) ---
+        const gBersih = plumbGroups.bersih;
+        // Meteran PDAM & Pompa Air di halaman depan kanan (x: +2.65, z: +2.55)
+        addBox(gBersih, 0.32, 0.24, 0.22, new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.3 }), 2.65, 0.14, 2.55, true);
+        // Toren / Tangki Air 750L di atas dak belakang-kanan (x: +2.25, y: 6.36, z: -1.30)
+        const toren = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.46, 0.48, 1.05, 22),
+          new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.25, metalness: 0.1 })
+        );
+        toren.position.set(2.25, 6.88, -1.30);
+        toren.castShadow = true;
+        gBersih.add(toren);
+        // Booster Pump next to Toren
+        addBox(gBersih, 0.24, 0.22, 0.28, MAT.charcoalMetal, 2.75, 6.48, -1.65, true);
+
+        // Pipe: PDAM -> naik vertikal ke Toren
+        addPipeRun(gBersih, [[2.65, 0.14, 2.55], [2.84, 0.14, 2.55], [2.84, 0.14, -1.80], [2.84, 7.25, -1.80], [2.25, 7.25, -1.30]], 0.032, MAT.pipeBersih, 0x7dd3fc, 'plumb', 'bersih', 0.35, 4);
+        // Pipe: Toren -> Shaft Plumbing turun ke KM 2 & KM 1
+        addPipeRun(gBersih, [[2.25, 6.42, -1.30], [2.76, 6.42, -1.78], [2.76, 3.85, -1.78], [2.76, 1.05, -1.78]], 0.034, MAT.pipeBersih, 0x7dd3fc, 'plumb', 'bersih', 0.32, 4);
+        // Cabang KM 2 (Shower, Kloset, Wastafel, Water Heater)
+        addPipeRun(gBersih, [[2.76, 4.35, -1.78], [1.85, 4.35, -1.78], [1.85, 3.70, -1.65]], 0.024, MAT.pipeBersih, 0x7dd3fc, 'plumb', 'bersih', 0.25, 2);
+        addPipeRun(gBersih, [[2.76, 4.10, -1.78], [2.76, 4.10, -0.68], [2.32, 4.10, -0.68]], 0.024, MAT.pipeBersih, 0x7dd3fc, 'plumb', 'bersih', 0.25, 2);
+        // Cabang KM 1 -> Ruang Cuci (Mesin Cuci)
+        addPipeRun(gBersih, [[2.76, 1.05, -1.78], [2.76, 1.05, 0.92], [2.58, 0.95, 0.92]], 0.026, MAT.pipeBersih, 0x7dd3fc, 'plumb', 'bersih', 0.28, 3);
+        // Cabang KM 1 -> Dapur (Kitchen Sink dinding belakang)
+        addPipeRun(gBersih, [[2.76, 1.05, -1.78], [-1.72, 1.05, -1.78], [-1.72, 1.05, -0.86]], 0.026, MAT.pipeBersih, 0x7dd3fc, 'plumb', 'bersih', 0.28, 3);
+
+        // --- 2. AIR PANAS (Oranye Merah #ff6b35) ---
+        const gPanas = plumbGroups.panas;
+        // Water Heater Listrik di dinding KM 2 (x: +2.05, y: 5.35, z: -1.80)
+        const wh = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.16, 0.16, 0.44, 16),
+          new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.2 })
+        );
+        wh.rotation.z = Math.PI / 2;
+        wh.position.set(2.05, 5.35, -1.78);
+        gPanas.add(wh);
+        // Pipe: WH -> Shower KM 2 & turun ke Shower KM 1
+        addPipeRun(gPanas, [[2.05, 5.20, -1.78], [2.66, 5.20, -1.78], [2.66, 4.45, -1.52]], 0.022, MAT.pipePanas, 0xfdba74, 'plumb', 'panas', 0.25, 2);
+        addPipeRun(gPanas, [[2.66, 5.20, -1.78], [2.66, 1.45, -1.78], [2.66, 1.45, -1.32]], 0.022, MAT.pipePanas, 0xfdba74, 'plumb', 'panas', 0.25, 3);
+
+        // --- 3. AIR KOTOR / GREY WATER (Hijau Tosca #2ec4b6) ---
+        const gKotor = plumbGroups.kotor;
+        // Grease Trap (Bak Perangkap Lemak) di bawah/belakang dapur (x: -1.70, y: -0.22, z: -1.55)
+        addBox(gKotor, 0.52, 0.42, 0.42, new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.4 }), -1.70, -0.22, -1.55, false);
+        // Sumur Resapan di halaman depan (x: +1.85, y: -0.55, z: +2.85)
+        const resapan = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.45, 0.45, 0.95, 20),
+          new THREE.MeshStandardMaterial({ color: 0x115e59, roughness: 0.5 })
+        );
+        resapan.position.set(1.85, -0.55, 2.85);
+        gKotor.add(resapan);
+
+        // Pipe: KM 2 floor drain -> Shaft -> KM 1 -> Sumur Resapan
+        addPipeRun(gKotor, [[2.35, 3.25, -1.45], [2.68, 3.25, -1.72], [2.68, -0.25, -1.72], [1.85, -0.45, 2.85]], 0.042, MAT.pipeKotor, 0x99f6e4, 'plumb', 'kotor', 0.30, 4);
+        // Pipe: Kitchen Sink -> Grease Trap -> gabung ke Sumur Resapan
+        addPipeRun(gKotor, [[-1.69, 0.85, -0.86], [-1.70, -0.22, -1.55], [1.85, -0.45, 2.85]], 0.038, MAT.pipeKotor, 0x99f6e4, 'plumb', 'kotor', 0.26, 3);
+        // Pipe: Mesin Cuci -> Sumur Resapan
+        addPipeRun(gKotor, [[2.54, 0.20, 0.92], [1.85, -0.35, 2.85]], 0.035, MAT.pipeKotor, 0x99f6e4, 'plumb', 'kotor', 0.26, 2);
+
+        // --- 4. AIR LIMBAH / BLACK WATER (Cokelat Tua #a45a2a) ---
+        const gLimbah = plumbGroups.limbah;
+        // Bio Septic Tank (silinder oranye modern tertanam di halaman depan-kiri/tengah: x: +0.35, y: -0.65, z: +2.85)
+        const septic = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.48, 0.48, 1.15, 20),
+          new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.4 })
+        );
+        septic.rotation.z = Math.PI / 2;
+        septic.position.set(-1.85, -0.65, 2.85); // DISEMPURNAKAN: digeser ke depan-kiri, jauh dari sumur resapan (+1.85)
+        gLimbah.add(septic);
+        // Vent pipe on Septic Tank
+        addPipeRun(gLimbah, [[-1.45, -0.20, 2.85], [-1.45, 0.45, 2.85]], 0.022, MAT.pipeLimbah, 0xfdba74, 'plumb', 'limbah', 0.15, 1);
+        // Vent Stack utama 2" dari shaft kloset naik menembus atap (anti-siphon & anti-bau)
+        addPipeRun(gLimbah, [[2.56, 3.22, -1.60], [2.56, 7.05, -1.60]], 0.028, MAT.pipeLimbah, 0xfdba74, 'plumb', 'limbah', 0.12, 1);
+        // Bak Kontrol grey/black water di halaman depan-tengah
+        addBox(gLimbah, 0.42, 0.32, 0.42, new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.6 }), 0.0, -0.28, 1.55, false);
+
+        // Pipe 4": Kloset KM 2 -> Shaft lurus -> Kloset KM 1 -> Bio Septic Tank
+        addPipeRun(gLimbah, [[1.85, 3.30, -1.62], [2.56, 3.22, -1.68], [2.56, -0.45, -1.68], [1.42, -0.50, -1.58], [-1.85, -0.65, 2.85]], 0.055, MAT.pipeLimbah, 0xfcd34d, 'plumb', 'limbah', 0.24, 4);
+
+        // --- 5. AIR HUJAN (Biru Tua #3a86ff) ---
+        const gHujan = plumbGroups.hujan;
+        // Talang atap belakang & pipa tegak sudut belakang-kiri turun ke drainase depan
+        addPipeRun(gHujan, [[3.10, 6.20, -2.05], [-3.08, 6.15, -2.05], [-3.08, 0.08, -2.05], [-3.08, 0.05, 3.10]], 0.042, MAT.pipeHujan, 0x93c5fd, 'plumb', 'hujan', 0.35, 4);
+
+        // MEP Plumbing 3D Labels
+        registerLabel('Toren Air 750L', new THREE.Vector3(2.25, 7.65, -1.30), 'room', 'plumbing', '#00b4d8');
+        registerLabel('Bio Septic Tank', new THREE.Vector3(-1.85, -0.05, 2.95), 'room', 'plumbing', '#a45a2a');
+        registerLabel('Vent Stack 2"', new THREE.Vector3(2.56, 7.25, -1.60), 'room', 'plumbing', '#e11d48');
+        registerLabel('Bak Kontrol', new THREE.Vector3(0.0, 0.05, 1.55), 'room', 'plumbing', '#475569');
+        registerLabel('Sumur Resapan', new THREE.Vector3(1.85, -0.05, 2.95), 'room', 'plumbing', '#2ec4b6');
+        registerLabel('Grease Trap', new THREE.Vector3(-1.70, 0.15, -1.55), 'room', 'plumbing', '#2ec4b6');
+        registerLabel('Water Heater', new THREE.Vector3(2.05, 5.75, -1.78), 'room', 'plumbing', '#ff6b35');
+      }
+
+      // =========================================================================
+      // 9. DESAIN KELISTRIKAN (ELECTRICAL) 3D + ANIMATED PULSE PARTICLES
+      // =========================================================================
+      function buildElectrical() {
+        electricalGroup = new THREE.Group();
+        electricalGroup.visible = false;
+        scene.add(electricalGroup);
+
+        ['penerangan', 'stopkontak', 'khusus'].forEach((k) => {
+          elecGroups[k] = new THREE.Group();
+          electricalGroup.add(elecGroups[k]);
+        });
+
+        // Main Devices (always visible when electricalGroup is active)
+        // 1. KWh Meter PLN (2200 VA) di dinding fasad depan-kiri (x: -2.42, y: 1.75, z: +2.06)
+        addBox(electricalGroup, 0.26, 0.34, 0.12, new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.3 }), -2.42, 1.75, 2.06, true);
+        // Grounding Rod (Hijau) tertanam di tanah depan-kiri
+        addPipeRun(electricalGroup, [[-2.42, 1.58, 2.06], [-2.42, -0.95, 2.15]], 0.022, MAT.wireGround, 0x86efac, 'elec', 'penerangan', 0.2, 2);
+
+        // 2. Box MCB Utama di dinding dalam dekat tangga Lantai 1 (x: -2.82, y: 1.85, z: +1.65)
+        addBox(electricalGroup, 0.10, 0.36, 0.28, new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.3 }), -2.82, 1.85, 1.65, true);
+        // Main Feeder KWh -> MCB
+        addPipeRun(electricalGroup, [[-2.42, 1.75, 2.02], [-2.82, 1.85, 1.65]], 0.028, MAT.wirePenerangan, 0xffffff, 'elec', 'penerangan', 0.4, 2);
+
+        // 3. Unit Indoor AC (Kamar Tidur & Ruang Santai) + Outdoor AC di belakang Lt.2
+        addBox(electricalGroup, 0.85, 0.24, 0.20, MAT.whiteCeramic, 1.55, 5.65, 1.80, true); // AC KT
+        addBox(electricalGroup, 0.85, 0.24, 0.20, MAT.whiteCeramic, -1.15, 5.65, -1.80, true); // AC Santai
+        addBox(electricalGroup, 0.72, 0.52, 0.28, MAT.cabinetWhite, 0.80, 4.45, -2.18, true); // Outdoor AC Kamar Tidur
+        addBox(electricalGroup, 0.72, 0.52, 0.28, MAT.cabinetWhite, -0.05, 4.45, -2.18, true); // Outdoor AC Ruang Santai (BARU: dulu cuma 1 outdoor untuk 2 indoor)
+
+        // --- 1. JALUR PENERANGAN (Kuning Emas #ffd166) ---
+        const gLamp = elecGroups.penerangan;
+        // Plafon Lt.1 (y = 3.05) dari MCB ke Ruang Makan, Dapur, Cuci, KM 1
+        addPipeRun(gLamp, [[-2.82, 1.85, 1.65], [-2.82, 3.05, 1.65], [-0.55, 3.05, 0.98], [-0.65, 3.05, -1.05], [1.85, 3.05, -1.05], [1.85, 3.05, 0.95]], 0.020, MAT.wirePenerangan, 0xfef08a, 'elec', 'penerangan', 0.35, 5);
+        // Naik ke Plafon Lt.2 (y = 6.08) ke Ruang Santai, Kamar Tidur, KM 2
+        addPipeRun(gLamp, [[-2.82, 3.05, 1.65], [-2.82, 6.08, 1.65], [-1.05, 6.08, 0.25], [1.50, 6.08, 0.65], [2.20, 6.08, -1.18]], 0.020, MAT.wirePenerangan, 0xfef08a, 'elec', 'penerangan', 0.35, 5);
+
+        // --- 2. JALUR STOP KONTAK UMUM (Merah Coral #ef476f) ---
+        const gStop = elecGroups.stopkontak;
+        // Lt.1: MCB -> Dapur (Kulkas & Meja) -> Mesin Cuci
+        addPipeRun(gStop, [[-2.82, 1.85, 1.65], [-2.82, 2.92, 1.65], [-2.82, 2.92, -1.82], [0.42, 2.92, -1.82], [0.42, 0.55, -1.82]], 0.020, MAT.wireStopKontak, 0xfda4af, 'elec', 'stopkontak', 0.32, 4);
+        addPipeRun(gStop, [[0.42, 2.92, -1.82], [2.82, 2.92, -1.82], [2.82, 2.92, 0.92], [2.82, 0.85, 0.92]], 0.020, MAT.wireStopKontak, 0xfda4af, 'elec', 'stopkontak', 0.32, 3);
+        // Lt.2: MCB -> TV Ruang Santai & Nakas Kamar Tidur
+        addPipeRun(gStop, [[-2.82, 2.92, 1.65], [-2.82, 5.95, 1.65], [-0.10, 5.95, 0.35], [-0.10, 0.95 + 3.30, 0.35]], 0.020, MAT.wireStopKontak, 0xfda4af, 'elec', 'stopkontak', 0.32, 3);
+        addPipeRun(gStop, [[-0.10, 5.95, 0.35], [2.82, 5.95, 0.68], [2.82, 3.85, 0.68]], 0.020, MAT.wireStopKontak, 0xfda4af, 'elec', 'stopkontak', 0.32, 3);
+
+        // --- 3. JALUR BEBAN KHUSUS (Ungu/Magenta #b5179e) ---
+        const gKhusus = elecGroups.khusus;
+        // Dedicated per beban (DISEMPURNAKAN: dulu 2 AC segrup & WH+Pompa segrup = rawan trip)
+        // Grup 5: MCB -> AC Kamar Tidur saja
+        addPipeRun(gKhusus, [[-2.82, 1.85, 1.65], [-2.82, 5.82, 1.65], [1.55, 5.82, 1.80]], 0.022, MAT.wireKhusus, 0xf0abfc, 'elec', 'khusus', 0.38, 3);
+        // Grup 6: MCB -> AC Ruang Santai saja
+        addPipeRun(gKhusus, [[-2.82, 5.82, 1.65], [-1.15, 5.82, -1.80]], 0.022, MAT.wireKhusus, 0xf0abfc, 'elec', 'khusus', 0.34, 2);
+        // Grup 7: MCB -> Water Heater KM 2 saja
+        addPipeRun(gKhusus, [[-2.82, 5.82, 1.65], [-2.82, 5.82, -1.80], [2.05, 5.35, -1.80]], 0.022, MAT.wireKhusus, 0xf0abfc, 'elec', 'khusus', 0.34, 3);
+        // Grup 8: MCB -> Pompa / Booster / Radar Toren saja
+        addPipeRun(gKhusus, [[-2.82, 5.82, -1.80], [2.75, 6.48, -1.65]], 0.022, MAT.wireKhusus, 0xf0abfc, 'elec', 'khusus', 0.30, 2);
+
+        // MEP Electrical 3D Labels
+        registerLabel('KWh Meter 2200VA', new THREE.Vector3(-2.42, 2.15, 2.15), 'room', 'electrical', '#f59e0b');
+        registerLabel('Box MCB (8 Grup)', new THREE.Vector3(-2.70, 2.25, 1.65), 'room', 'electrical', '#0ea5e9');
+        registerLabel('Grounding Rod', new THREE.Vector3(-2.42, -0.25, 2.25), 'room', 'electrical', '#22c55e');
+        registerLabel('AC Kamar Tidur', new THREE.Vector3(1.55, 5.95, 1.80), 'room', 'electrical', '#b5179e');
+      }
+
+      // =========================================================================
+      // 10. LABELS, VISIBILITY, X-RAY & DAY/NIGHT MODE
+      // =========================================================================
+      const labelsLayer = document.getElementById('labels-layer');
+      function registerLabel(text, position3D, type, tag, dotColor = '#14b8a6') {
+        const el = document.createElement('div');
+        el.className = type === 'dim' ? 'dim-label' : 'room-label';
+        el.innerHTML = type === 'room' ? `<span class="dot" style="background:${dotColor}"></span><span>${text}</span>` : text;
+        labelsLayer.appendChild(el);
+        labelItems.push({ el, pos: position3D.clone(), type, tag });
+      }
+
+      const tempProj = new THREE.Vector3();
+      function updateLabels() {
+        const w = window.innerWidth, h = window.innerHeight;
+        for (let i = 0; i < labelItems.length; i++) {
+          const item = labelItems[i];
+          let visible = state.showLabels;
+          if (visible) {
+            if (item.tag === 'floor2' && !state.showFloor2) visible = false;
+            if (item.tag === 'floor1' && state.showFloor2 && state.showRoof && !state.cutaway && !state.xray) visible = false;
+            if (item.tag === 'plumbing' && !state.showPlumbing) visible = false;
+            if (item.tag === 'electrical' && !state.showElectrical) visible = false;
+          }
+          if (!visible) { item.el.style.opacity = '0'; continue; }
+          tempProj.copy(item.pos).project(camera);
+          if (tempProj.z > 1) { item.el.style.opacity = '0'; continue; }
+          item.el.style.left = `${(tempProj.x * 0.5 + 0.5) * w}px`;
+          item.el.style.top = `${(-tempProj.y * 0.5 + 0.5) * h}px`;
+          item.el.style.opacity = '1';
+        }
+      }
+
+      function applyXRay() {
+        xrayMaterials.forEach((m) => {
+          m.transparent = state.xray;
+          m.opacity = state.xray ? 0.20 : 1.0;
+          m.depthWrite = !state.xray;
+          m.needsUpdate = true;
+        });
+      }
+
+      function applyVisibilityState() {
+        floor2Group.visible = state.showFloor2;
+        roofGroup.visible = state.showFloor2 && state.showRoof;
+        dimensionGroup.visible = state.showLabels;
+        plumbingGroup.visible = state.showPlumbing;
+        electricalGroup.visible = state.showElectrical;
+
+        Object.keys(plumbGroups).forEach((k) => { plumbGroups[k].visible = state.plumbSub[k]; });
+        Object.keys(elecGroups).forEach((k) => { elecGroups[k].visible = state.elecSub[k]; });
+        cutawayHideMeshes.forEach((obj) => { obj.visible = !state.cutaway; });
+
+        applyXRay();
+
+        document.getElementById('track-roof').classList.toggle('active', state.showRoof && state.showFloor2);
+        document.getElementById('track-floor2').classList.toggle('active', state.showFloor2);
+        document.getElementById('track-cutaway').classList.toggle('active', state.cutaway);
+        document.getElementById('track-xray').classList.toggle('active-purple', state.xray);
+        document.getElementById('track-labels').classList.toggle('active', state.showLabels);
+        document.getElementById('track-night').classList.toggle('active', state.nightMode);
+        document.getElementById('track-plumbing').classList.toggle('active-cyan', state.showPlumbing);
+        document.getElementById('track-electrical').classList.toggle('active-amber', state.showElectrical);
+
+        document.getElementById('plumbing-sub').classList.toggle('hidden', !state.showPlumbing);
+        document.getElementById('electrical-sub').classList.toggle('hidden', !state.showElectrical);
+      }
+
+      function applyDayNightMode() {
+        const isNight = state.nightMode;
+        document.getElementById('status-badge').textContent = isNight ? 'Malam' : 'Siang';
+        if (starsPoints) starsPoints.visible = isNight;
+
+        if (isNight) {
+          scene.background = new THREE.Color(0x070d1a);
+          scene.fog = new THREE.FogExp2(0x070d1a, 0.018);
+          hemiLight.intensity = 0.35;
+          sunLight.intensity = 0.25;
+          fillLight.intensity = 0.12;
+        } else {
+          scene.background = new THREE.Color(0xdbeefe);
+          scene.fog = new THREE.FogExp2(0xdbeefe, 0.014);
+          hemiLight.intensity = 0.78;
+          sunLight.intensity = 1.15;
+          fillLight.intensity = 0.32;
+        }
+
+        nightLights.forEach((nl) => { nl.light.intensity = isNight ? nl.nightIntensity : 0.0; });
+        emissiveFixtures.forEach((ef) => { ef.mat.emissiveIntensity = isNight ? ef.nightIntensity : ef.dayIntensity; });
+        applyVisibilityState();
+      }
+
+      // =========================================================================
+      // 11. CAMERA PRESETS
+      // =========================================================================
+      const CAMERA_PRESETS = {
+        front: { pos: [0.0, 3.8, 12.0], target: [0.0, 3.0, 0.0], roof: true, floor2: true, cutaway: false, xray: false },
+        persp: { pos: [8.8, 6.2, 9.6], target: [0.0, 2.8, 0.1], roof: true, floor2: true, cutaway: false, xray: false },
+        f1_dining_kitchen: { pos: [-1.4, 4.2, 5.2], target: [-0.65, 1.1, 0.0], roof: false, floor2: false, cutaway: true, xray: false },
+        f1_laundry_bath: { pos: [5.4, 4.2, 4.6], target: [1.85, 1.1, 0.0], roof: false, floor2: false, cutaway: true, xray: false },
+        f2_lounge: { pos: [-1.4, 6.8, 6.0], target: [-0.95, 4.2, 0.1], roof: false, floor2: true, cutaway: true, xray: false },
+        f2_bedroom: { pos: [5.4, 6.8, 5.4], target: [1.55, 4.2, 0.55], roof: false, floor2: true, cutaway: true, xray: false },
+        f2_ensuite: { pos: [4.8, 6.2, -3.2], target: [2.15, 4.2, -1.18], roof: false, floor2: true, cutaway: true, xray: false },
+        mep_plumbing: { pos: [7.6, 5.4, 7.6], target: [1.6, 2.6, 0.2], roof: true, floor2: true, cutaway: false, xray: true, plumb: true },
+        mep_electrical: { pos: [-7.2, 5.2, 7.8], target: [-0.8, 2.8, 0.4], roof: true, floor2: true, cutaway: false, xray: true, elec: true }
+      };
+
+      function focusCamera(key) {
+        const p = CAMERA_PRESETS[key];
+        if (!p) return;
+        state.showRoof = p.roof;
+        state.showFloor2 = p.floor2;
+        state.cutaway = p.cutaway;
+        state.xray = !!p.xray;
+        if (p.plumb) state.showPlumbing = true;
+        if (p.elec) state.showElectrical = true;
+        applyVisibilityState();
+
+        camAnim.active = true;
+        camAnim.startTime = performance.now();
+        camAnim.fromPos.copy(camera.position);
+        camAnim.toPos.set(p.pos[0], p.pos[1], p.pos[2]);
+        camAnim.fromTarget.copy(controls.target);
+        camAnim.toTarget.set(p.target[0], p.target[1], p.target[2]);
+
+        document.querySelectorAll('.btn-cam').forEach((btn) => {
+          btn.classList.toggle('active-cam', btn.dataset.cam === key);
+        });
+      }
+
+      // =========================================================================
+      // 12. UI EVENT LISTENERS
+      // =========================================================================
+      function setupUI() {
+        const panel = document.getElementById('control-panel');
+        const toggleText = document.getElementById('panel-toggle-text');
+        function syncPanel() {
+          panel.style.opacity = state.panelOpen ? '1' : '0';
+          panel.style.transform = state.panelOpen ? 'scale(1)' : 'scale(0.92)';
+          panel.style.pointerEvents = state.panelOpen ? 'auto' : 'none';
+          toggleText.textContent = state.panelOpen ? 'Sembunyikan' : 'Kontrol';
+        }
+        syncPanel();
+
+        document.getElementById('panel-toggle-btn').addEventListener('click', () => { state.panelOpen = !state.panelOpen; syncPanel(); });
+        document.getElementById('toggle-roof').addEventListener('click', () => { state.showRoof = !state.showRoof; if (state.showRoof) state.showFloor2 = true; applyVisibilityState(); });
+        document.getElementById('toggle-floor2').addEventListener('click', () => { state.showFloor2 = !state.showFloor2; if (!state.showFloor2) state.showRoof = false; applyVisibilityState(); });
+        document.getElementById('toggle-cutaway').addEventListener('click', () => { state.cutaway = !state.cutaway; applyVisibilityState(); });
+        document.getElementById('toggle-xray').addEventListener('click', () => { state.xray = !state.xray; applyVisibilityState(); });
+        document.getElementById('toggle-labels').addEventListener('click', () => { state.showLabels = !state.showLabels; applyVisibilityState(); });
+        document.getElementById('toggle-night').addEventListener('click', () => { state.nightMode = !state.nightMode; applyDayNightMode(); });
+
+        // MEP Toggles (auto-enable X-Ray when turned ON for instant clarity)
+        document.getElementById('toggle-plumbing').addEventListener('click', () => {
+          state.showPlumbing = !state.showPlumbing;
+          if (state.showPlumbing) state.xray = true;
+          else if (!state.showElectrical) state.xray = false;
+          applyVisibilityState();
+        });
+        document.getElementById('toggle-electrical').addEventListener('click', () => {
+          state.showElectrical = !state.showElectrical;
+          if (state.showElectrical) state.xray = true;
+          else if (!state.showPlumbing) state.xray = false;
+          applyVisibilityState();
+        });
+
+        // Sub-toggles
+        document.querySelectorAll('[data-plumb]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const k = btn.dataset.plumb;
+            state.plumbSub[k] = !state.plumbSub[k];
+            btn.classList.toggle('active', state.plumbSub[k]);
+            applyVisibilityState();
+          });
+        });
+        document.querySelectorAll('[data-elec]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const k = btn.dataset.elec;
+            state.elecSub[k] = !state.elecSub[k];
+            btn.classList.toggle('active', state.elecSub[k]);
+            applyVisibilityState();
+          });
+        });
+
+        document.querySelectorAll('.btn-cam').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            focusCamera(btn.dataset.cam);
+            if (window.innerWidth < 640) { state.panelOpen = false; syncPanel(); }
+          });
+        });
+
+        // 2D Blueprint Modal & Tabs
+        const modal = document.getElementById('blueprint-modal');
+        document.getElementById('open-blueprint-btn').addEventListener('click', () => { modal.classList.remove('hidden'); modal.classList.add('flex'); });
+        document.getElementById('close-blueprint-btn').addEventListener('click', () => { modal.classList.add('hidden'); modal.classList.remove('flex'); });
+        modal.addEventListener('click', (e) => { if (e.target === modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); } });
+
+        document.querySelectorAll('.bp-tab').forEach((tab) => {
+          tab.addEventListener('click', () => {
+            const target = tab.dataset.tab;
+            document.querySelectorAll('.bp-tab').forEach((t) => t.classList.toggle('active', t === tab));
+            ['arch', 'plumb', 'elec'].forEach((id) => {
+              document.getElementById('tab-' + id).classList.toggle('hidden', id !== target);
+            });
+          });
+        });
+      }
+
+      // =========================================================================
+      // 13. INITIALIZATION & 60FPS ANIMATION LOOP
+      // =========================================================================
+      function initScene() {
+        try {
+          const container = document.getElementById('canvas-container');
+          scene = new THREE.Scene();
+          scene.background = new THREE.Color(0xdbeefe);
+          scene.fog = new THREE.FogExp2(0xdbeefe, 0.014);
+
+          camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 120);
+          camera.position.set(8.8, 6.2, 9.6);
+
+          renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+          renderer.setSize(window.innerWidth, window.innerHeight);
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+          renderer.shadowMap.enabled = true;
+          renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+          renderer.outputEncoding = THREE.sRGBEncoding;
+          container.appendChild(renderer.domElement);
+
+          controls = new THREE.OrbitControls(camera, renderer.domElement);
+          controls.enableDamping = true;
+          controls.dampingFactor = 0.065;
+          controls.maxPolarAngle = Math.PI / 2 + 0.12; // allow slight under-ground view in X-Ray
+          controls.minDistance = 2.8;
+          controls.maxDistance = 28.0;
+          controls.target.set(0, 2.8, 0.1);
+          controls.update();
+          controls.addEventListener('start', () => { camAnim.active = false; });
+
+          hemiLight = new THREE.HemisphereLight(0xebf5ff, 0xb5aa98, 0.78);
+          scene.add(hemiLight);
+
+          sunLight = new THREE.DirectionalLight(0xfff9ed, 1.15);
+          sunLight.position.set(11, 17, 13);
+          sunLight.castShadow = true;
+          sunLight.shadow.mapSize.width = 1024;
+          sunLight.shadow.mapSize.height = 1024;
+          const d = 10.5;
+          sunLight.shadow.camera.left = -d; sunLight.shadow.camera.right = d;
+          sunLight.shadow.camera.top = d; sunLight.shadow.camera.bottom = -d;
+          scene.add(sunLight);
+
+          fillLight = new THREE.DirectionalLight(0xc7dfff, 0.32);
+          fillLight.position.set(-10, 8, -10);
+          scene.add(fillLight);
+
+          buildMaterials();
+          buildEnvironment();
+          buildDimensionLines();
+          buildFloor1();
+          buildFloor2();
+          buildRoof();
+          buildPlumbing();
+          buildElectrical();
+
+          applyDayNightMode();
+          setupUI();
+
+          window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+          });
+        } catch (err) {
+          console.error('Error initializing 3D scene:', err);
+          var ov = document.getElementById('load-overlay'); if (ov) { ov.style.display = 'flex'; ov.textContent = 'Model 3D gagal dimuat di perangkat ini. Coba refresh / browser lain.'; }
+        }
+      }
+
+      let lastTime = performance.now();
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+
+        if (camAnim.active) {
+          const t = Math.min((now - camAnim.startTime) / camAnim.duration, 1);
+          const ease = 1 - Math.pow(1 - t, 3);
+          camera.position.lerpVectors(camAnim.fromPos, camAnim.toPos, ease);
+          controls.target.lerpVectors(camAnim.fromTarget, camAnim.toTarget, ease);
+          if (t >= 1) camAnim.active = false;
+        }
+
+        // Animate MEP Flow Particles
+        if (state.showPlumbing || state.showElectrical) {
+          for (let i = 0; i < flowParticles.length; i++) {
+            const p = flowParticles[i];
+            const isActive = (p.category === 'plumb' && state.showPlumbing && state.plumbSub[p.groupKey]) ||
+                             (p.category === 'elec' && state.showElectrical && state.elecSub[p.groupKey]);
+            p.mesh.visible = isActive;
+            if (isActive) {
+              p.offset = (p.offset + p.speed * dt) % 1.0;
+              p.curve.getPointAt(p.offset, p.mesh.position);
+            }
+          }
+        }
+
+        controls.update();
+        renderer.render(scene, camera);
+        updateLabels();
+      }
+
+      window.onload = function () {
+        var overlay = document.getElementById('load-overlay');
+        if (typeof THREE === 'undefined' || typeof THREE.OrbitControls === 'undefined') {
+          if (overlay) overlay.textContent = 'Gagal memuat library 3D dari CDN. Cek koneksi internet lalu refresh halaman ini.';
+          return;
+        }
+        initScene();
+        if (overlay) overlay.style.display = 'none';
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>
