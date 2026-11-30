@@ -227,6 +227,14 @@
             </span>
             <div class="toggle-track" id="track-night"><div class="toggle-thumb"></div></div>
           </button>
+
+          <button type="button" id="toggle-cycle" class="w-full flex items-center justify-between py-1.5 px-2 rounded-xl hover:bg-white/5 transition-colors text-left">
+            <span class="text-xs font-semibold text-amber-200 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-300"></span>Siklus 24 Jam Siang–Malam
+            </span>
+            <div class="toggle-track active-amber" id="track-cycle"><div class="toggle-thumb"></div></div>
+          </button>
+          <div class="px-2 text-[10.5px] text-slate-400">Jam model berjalan terus (60 detik = 24 jam). Matahari/bulan bergerak, lampu menyala otomatis malam hari, penghuni tetap beraktivitas.</div>
         </div>
       </div>
 
@@ -695,6 +703,8 @@
         xray: false,
         showLabels: true,
         nightMode: false,
+        cycle24: true,
+        cycleHour: 7.0,
         showPlumbing: false,
         showElectrical: false,
         plumbSub: { bersih: true, panas: true, kotor: true, limbah: true, hujan: true },
@@ -714,6 +724,8 @@
       const emissiveFixtures = [];
       const labelItems = [];
       const flowParticles = []; // { mesh, curve, speed, offset, groupKey, category }
+      const peopleAnims = []; // refs figur suami-istri untuk animasi aktivitas
+      const steamPuffs = [];
 
       const camAnim = {
         active: false, startTime: 0, duration: 800,
@@ -1123,7 +1135,40 @@
         createEmissiveGlow(floor2Group, led2, 0xe0f2fe, 2.32, Y0 + 1.40, -0.57, 0.4, 2.4);
         addNightPointLight(floor2Group, 0xfff2d6, 2.20, Y0 + 2.55, -1.18, 0.9, 4.0);
 
+        // === MEJA KOMPUTER DI KAMAR (sudut kerja, menempel dinding partisi) ===
+        addBox(floor2Group, 0.55, 0.05, 1.10, MAT.teakWood, 0.42, Y0 + 0.74, -0.05, true);   // daun meja
+        addBox(floor2Group, 0.50, 0.72, 0.05, MAT.darkWood, 0.42, Y0 + 0.37, -0.55, true);
+        addBox(floor2Group, 0.50, 0.72, 0.05, MAT.darkWood, 0.42, Y0 + 0.37, 0.45, true);
+        const monitor = addBox(floor2Group, 0.04, 0.34, 0.52, MAT.charcoalMetal, 0.22, Y0 + 0.98, -0.05, false);
+        const screenMat = new THREE.MeshStandardMaterial({ color: 0x93c5fd, emissive: 0x3b82f6, emissiveIntensity: 0.9, roughness: 0.3 });
+        addBox(floor2Group, 0.015, 0.30, 0.48, screenMat, 0.245, Y0 + 0.98, -0.05, false);   // layar menyala
+        addBox(floor2Group, 0.16, 0.02, 0.42, MAT.charcoalMetal, 0.48, Y0 + 0.78, -0.05, false); // keyboard
+        addBox(floor2Group, 0.42, 0.30, 0.42, MAT.cushionTeal, 0.78, Y0 + 0.24, -0.05, true);     // kursi (dudukan+senderan diisi figur)
+        addBox(floor2Group, 0.05, 0.48, 0.42, MAT.cushionTeal, 0.97, Y0 + 0.48, -0.05, true);
+
+        // === PLAFON LT.2 (PENUTUP LUBANG ATAS) — dulu tidak ada plafon: dari luar atap terlihat berlubang & dari dalam langsung tembus atap ===
+        // Plafon rata di Y0+H-0.06 menutup seluruh Lt.2, KECUALI lubang manhole 0.70x0.70 di atas KM2 (pusat 2.18,-1.18) untuk tangga ke dak toren.
+        (function buildCeiling() {
+          const cy = Y0 + H - 0.06, ct = 0.12;
+          addBox(floor2Group, 4.83, ct, 4.0, MAT.wallInt, -0.585, cy, 0, false);            // barat s/d tepi lubang
+          addBox(floor2Group, 1.17, ct, 2.83, MAT.wallInt, 2.415, cy, 0.585, false);          // timur, selatan lubang
+          addBox(floor2Group, 1.17, ct, 0.47, MAT.wallInt, 2.415, cy, -1.765, false);         // timur, utara lubang
+          addBox(floor2Group, 0.47, ct, 0.70, MAT.wallInt, 2.765, cy, -1.18, false);          // timur, samping lubang
+          // Rangka manhole: lis kayu di tepi lubang
+          addBox(floor2Group, 0.78, 0.05, 0.06, MAT.teakWood, 2.18, cy - 0.02, -1.56, false);
+          addBox(floor2Group, 0.78, 0.05, 0.06, MAT.teakWood, 2.18, cy - 0.02, -0.80, false);
+        })();
+
+        // === TANGGA MONYET DI KM2 -> MANHOLE -> DAK TOREN (akses bersihkan toren) ===
+        (function buildRoofLadder() {
+          const railMat = MAT.charcoalMetal;
+          addBox(floor2Group, 0.05, 2.86, 0.05, railMat, 1.60, Y0 + 1.45, -1.46, false);
+          addBox(floor2Group, 0.05, 2.86, 0.05, railMat, 1.60, Y0 + 1.45, -0.90, false);
+          for (let i = 0; i < 9; i++) addBox(floor2Group, 0.04, 0.04, 0.56, railMat, 1.60, Y0 + 0.32 + i * 0.30, -1.18, false);
+        })();
+
         registerLabel('Ruang Santai', new THREE.Vector3(-1.05, Y0 + 1.55, 0.25), 'room', 'floor2', '#10b981');
+        registerLabel('Tangga ke Dak Toren', new THREE.Vector3(1.60, Y0 + 2.20, -1.18), 'room', 'floor2', '#e11d48');
         registerLabel('Kamar Tidur', new THREE.Vector3(1.50, Y0 + 1.65, 0.75), 'room', 'floor2', '#8b5cf6');
         registerLabel('KM Dalam (KM 2)', new THREE.Vector3(2.25, Y0 + 1.55, -1.25), 'room', 'floor2', '#0284c7');
         registerLabel('Balkon', new THREE.Vector3(-1.35, Y0 + 1.15, 2.48), 'room', 'floor2', '#0ea5e9');
@@ -1138,17 +1183,123 @@
         const baseY = HOUSE.roofBaseY;
         const slopeAngle = Math.atan2(0.85, 4.0);
 
-        // Flat Concrete Roof Deck at back-right for Toren (x: +1.3..+3.0, z: -2.0..-0.4)
-        addBox(roofGroup, 1.75, 0.16, 1.65, MAT.concrete, 2.15, baseY + 0.08, -1.20, true);
+        // === DAK BETON BELAKANG-KANAN UNTUK TOREN (x: +1.3..+3.0, z: -2.0..-0.4) ===
+        // DISEMPURNAKAN: dak kini berlubang manhole 0.70x0.70 (pusat 2.18,-1.18, sejajar lubang plafon KM2)
+        // supaya orang bisa naik dari tangga monyet KM2, membuka tutup manhole, lalu berdiri di dak membersihkan toren.
+        addBox(roofGroup, 0.53, 0.16, 1.65, MAT.concrete, 1.565, baseY + 0.08, -1.20, true);
+        addBox(roofGroup, 1.17, 0.16, 0.47, MAT.concrete, 2.415, baseY + 0.08, -1.765, true);
+        addBox(roofGroup, 1.17, 0.16, 0.455, MAT.concrete, 2.415, baseY + 0.08, -0.604, true);
+        addBox(roofGroup, 0.47, 0.16, 0.70, MAT.concrete, 2.765, baseY + 0.08, -1.18, true);
+        // Tutup manhole dak: posisi TERBUKA bersandar (engsel di tepi utara lubang)
+        const hatchLid = addBox(roofGroup, 0.72, 0.045, 0.72, MAT.charcoalMetal, 2.18, baseY + 0.52, -1.58, true);
+        hatchLid.rotation.x = -1.05;
+        // Parapet dak (pengaman) tepi belakang & timur + railing tepi selatan dak
+        addBox(roofGroup, 1.75, 0.50, 0.08, MAT.concrete, 2.15, baseY + 0.41, -1.99, true);
+        addBox(roofGroup, 0.08, 0.50, 1.65, MAT.concrete, 2.99, baseY + 0.41, -1.20, true);
+        for (let i = 0; i < 5; i++) addBox(roofGroup, 0.045, 0.85, 0.045, MAT.charcoalMetal, 1.38 + i * 0.40, baseY + 0.58, -0.38, false);
+        addBox(roofGroup, 1.70, 0.05, 0.05, MAT.charcoalMetal, 2.15, baseY + 1.00, -0.38, false);
+        registerLabel('Dak Toren + Manhole', new THREE.Vector3(2.18, baseY + 1.15, -1.18), 'room', 'floor2', '#0ea5e9');
 
-        // Main Sloped Roof Deck
+        // === PENUTUP CELAH ATAP (dulu BERLUBANG: dinding Lt.2 rata 6.20m, atap miring melayang di atasnya) ===
+        // Infill depan (persegi, mengikuti tinggi tepi depan atap) & belakang (tipis)
+        addBox(roofGroup, 6.0, 0.91, T2(), MAT.wallExt, 0, baseY + 0.455, 1.93, true);
+        addBox(roofGroup, 6.0, 0.14, T2(), MAT.wallExt, 0, baseY + 0.07, -1.93, true);
+        function T2() { return 0.14; }
+        // Gable segitiga/trapezium di sisi kiri & kanan mengikuti kemiringan atap
+        (function gables() {
+          const matSide = MAT.wallExt.clone(); matSide.side = THREE.DoubleSide;
+          function make(sign) {
+            const s = new THREE.Shape();
+            if (sign > 0) { // sisi timur x=+2.93, sumbu bentuk = -Z dunia
+              s.moveTo(-2, baseY); s.lineTo(2, baseY); s.lineTo(2, baseY + 0.06); s.lineTo(-2, baseY + 0.91); s.closePath();
+              const m = new THREE.Mesh(new THREE.ShapeGeometry(s), matSide);
+              m.rotation.y = Math.PI / 2; m.position.x = 2.93; m.castShadow = true; roofGroup.add(m);
+            } else {        // sisi barat x=-2.93, sumbu bentuk = +Z dunia
+              s.moveTo(-2, baseY); s.lineTo(2, baseY); s.lineTo(2, baseY + 0.91); s.lineTo(-2, baseY + 0.06); s.closePath();
+              const m = new THREE.Mesh(new THREE.ShapeGeometry(s), matSide);
+              m.rotation.y = -Math.PI / 2; m.position.x = -2.93; m.castShadow = true; roofGroup.add(m);
+            }
+          }
+          make(1); make(-1);
+        })();
+
+        // === ATAP MIRING UTAMA — kini BERLUBANG RAPI di atas dak (bukan menembus toren) ===
+        // Dek disusun 2 segmen per lapis: segmen barat penuh + segmen timur hanya di selatan lubang dak.
         const roofDeck = new THREE.Group();
         roofDeck.position.set(0, baseY + 0.56, 0.35);
         roofDeck.rotation.x = -slopeAngle;
-        addBox(roofDeck, 7.06, 0.05, 5.82, MAT.teakWood, 0, -0.09, 0, true);
-        addBox(roofDeck, 7.16, 0.16, 5.92, MAT.charcoalMetal, 0, 0.01, 0, true);
-        addBox(roofDeck, 7.18, 0.05, 5.96, MAT.roofMetal, 0, 0.11, 0, true);
+        const openX = 1.30, openZ = -0.65; // tepi lubang dak pada koordinat lokal dek
+        [[7.06, 0.05, 5.82, MAT.teakWood, -0.09], [7.16, 0.16, 5.92, MAT.charcoalMetal, 0.01], [7.18, 0.05, 5.96, MAT.roofMetal, 0.11]].forEach(([W, Hh, D, mat, yy]) => {
+          const wA = openX + W / 2, cxA = (-W / 2 + openX) / 2;
+          addBox(roofDeck, wA, Hh, D, mat, cxA, yy, 0, true);
+          const wB = W / 2 - openX, cxB = (openX + W / 2) / 2;
+          const dB = D / 2 - openZ, czB = (openZ + D / 2) / 2;
+          addBox(roofDeck, wB, Hh, dB, mat, cxB, yy, czB, true);
+        });
+        // Flashing / lis penutup tepi lubang dak pada dek miring
+        addBox(roofDeck, 0.07, 0.20, 2.31, MAT.charcoalMetal, openX, 0.02, (-2.96 + openZ) / 2 + 0.35 - 0.35, true);
         roofGroup.add(roofDeck);
+      }
+
+      // =========================================================================
+      // 7B. PENGHUNI: SUAMI-ISTRI BERAKTIVITAS (animasi di loop utama)
+      // =========================================================================
+      function makePerson(cfg) {
+        const g = new THREE.Group();
+        const skin = new THREE.MeshStandardMaterial({ color: 0xe8b08a, roughness: 0.7 });
+        const shirt = new THREE.MeshStandardMaterial({ color: cfg.shirt, roughness: 0.85 });
+        const pants = new THREE.MeshStandardMaterial({ color: cfg.pants, roughness: 0.9 });
+        const hairM = new THREE.MeshStandardMaterial({ color: cfg.hair, roughness: 0.8 });
+        if (!cfg.seated) {
+          addBox(g, 0.10, 0.52, 0.10, pants, -0.09, 0.26, 0, false);
+          addBox(g, 0.10, 0.52, 0.10, pants, 0.09, 0.26, 0, false);
+          if (cfg.skirt) addBox(g, 0.36, 0.34, 0.30, shirt, 0, 0.62, 0, false);
+        } else {
+          // duduk: paha ke depan (-Z lokal), betis ke bawah
+          addBox(g, 0.10, 0.10, 0.44, pants, -0.09, 0.47, -0.20, false);
+          addBox(g, 0.10, 0.10, 0.44, pants, 0.09, 0.47, -0.20, false);
+          addBox(g, 0.10, 0.44, 0.10, pants, -0.09, 0.22, -0.40, false);
+          addBox(g, 0.10, 0.44, 0.10, pants, 0.09, 0.22, -0.40, false);
+        }
+        addBox(g, 0.34, 0.52, 0.20, shirt, 0, cfg.seated ? 0.82 : 0.80, 0, false); // torso
+        const head = new THREE.Group(); head.position.set(0, cfg.seated ? 1.14 : 1.12, 0); g.add(head);
+        const skull = new THREE.Mesh(new THREE.SphereGeometry(0.115, 14, 12), skin); skull.position.y = 0.10; head.add(skull);
+        const hair = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 10), hairM); hair.position.set(0, 0.145, 0.018); hair.scale.set(1, 0.72, 1); head.add(hair);
+        if (cfg.skirt) { const bun = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), hairM); bun.position.set(0, 0.16, 0.10); head.add(bun); }
+        function makeArm(side) {
+          const pivot = new THREE.Group(); pivot.position.set(0.205 * side, cfg.seated ? 1.02 : 1.00, 0); g.add(pivot);
+          addBox(pivot, 0.07, 0.44, 0.07, shirt, 0, -0.19, 0, false);
+          const hand = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), skin); hand.position.set(0, -0.40, 0); pivot.add(hand);
+          return pivot;
+        }
+        return { group: g, head, armL: makeArm(-1), armR: makeArm(1) };
+      }
+
+      function buildPeople() {
+        // ISTRI MASAK di dapur Lt.1 — berdiri menghadap kompor (z=-1.57), tangan kanan mengaduk
+        const wife = makePerson({ shirt: 0x0d9488, pants: 0x334155, hair: 0x1f2937, skirt: true, seated: false });
+        wife.group.position.set(-0.84, HOUSE.f1Y, -1.00);
+        floor1Group.add(wife.group);
+        wife.armL.rotation.x = 0.35;
+        peopleAnims.push(Object.assign({ type: 'cook' }, wife));
+        // Panci di atas kompor + uap masakan
+        const pan = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.13, 0.07, 16), MAT.charcoalMetal);
+        pan.position.set(-0.84, HOUSE.f1Y + 0.93, -1.57); floor1Group.add(pan);
+        for (let i = 0; i < 3; i++) {
+          const puff = new THREE.Mesh(new THREE.SphereGeometry(0.045 + i * 0.012, 8, 8),
+            new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35 }));
+          puff.position.set(-0.84, HOUSE.f1Y + 1.05, -1.57); floor1Group.add(puff);
+          steamPuffs.push({ mesh: puff, offset: i / 3 });
+        }
+        registerLabel('Istri — Masak', new THREE.Vector3(-0.84, HOUSE.f1Y + 1.62, -1.00), 'room', 'floor1', '#0d9488');
+
+        // SUAMI KERJA di meja komputer kamar Lt.2 — duduk menghadap monitor (-X dunia)
+        const husband = makePerson({ shirt: 0x2563eb, pants: 0x1e293b, hair: 0x111827, skirt: false, seated: true });
+        husband.group.position.set(0.74, HOUSE.f2Y, -0.05);
+        husband.group.rotation.y = Math.PI / 2; // lokal -Z -> dunia -X (arah monitor)
+        floor2Group.add(husband.group);
+        peopleAnims.push(Object.assign({ type: 'work' }, husband));
+        registerLabel('Suami — Kerja di Komputer', new THREE.Vector3(0.55, HOUSE.f2Y + 1.62, -0.05), 'room', 'floor2', '#2563eb');
       }
 
       // =========================================================================
@@ -1385,6 +1536,7 @@
         document.getElementById('track-xray').classList.toggle('active-purple', state.xray);
         document.getElementById('track-labels').classList.toggle('active', state.showLabels);
         document.getElementById('track-night').classList.toggle('active', state.nightMode);
+        var tc = document.getElementById('track-cycle'); if (tc) tc.classList.toggle('active-amber', state.cycle24);
         document.getElementById('track-plumbing').classList.toggle('active-cyan', state.showPlumbing);
         document.getElementById('track-electrical').classList.toggle('active-amber', state.showElectrical);
 
@@ -1414,6 +1566,34 @@
         nightLights.forEach((nl) => { nl.light.intensity = isNight ? nl.nightIntensity : 0.0; });
         emissiveFixtures.forEach((ef) => { ef.mat.emissiveIntensity = isNight ? ef.nightIntensity : ef.dayIntensity; });
         applyVisibilityState();
+      }
+
+      // =========================================================================
+      // 10B. SIKLUS 24 JAM — jam berjalan, matahari/bulan bergerak, lampu otomatis
+      // =========================================================================
+      const _nightBg = new THREE.Color(0x070d1a), _dayBg = new THREE.Color(0xdbeefe);
+      function updateCycle24(dt) {
+        if (!state.cycle24 || !scene || !sunLight) return;
+        state.cycleHour = (state.cycleHour + dt * 24 / 60) % 24; // 60 detik = 24 jam
+        const h = state.cycleHour;
+        const dayF = THREE.MathUtils.clamp(Math.sin((h - 6) / 12 * Math.PI), 0, 1);
+        const ang = (h - 6) / 12 * Math.PI;
+        sunLight.position.set(Math.cos(ang) * 13, Math.max(Math.sin(ang), -0.3) * 15 + 2.5, 9);
+        sunLight.intensity = 0.10 + 1.08 * dayF;
+        hemiLight.intensity = 0.22 + 0.56 * dayF;
+        fillLight.intensity = 0.10 + 0.22 * dayF;
+        const bg = _nightBg.clone().lerp(_dayBg, Math.pow(dayF, 0.65));
+        scene.background = bg;
+        if (scene.fog) scene.fog.color.copy(bg);
+        if (starsPoints) starsPoints.visible = dayF < 0.25;
+        const dark = dayF < 0.35;
+        nightLights.forEach((nl) => { nl.light.intensity = dark ? nl.nightIntensity * (1 - dayF * 1.6) : 0; });
+        emissiveFixtures.forEach((ef) => { ef.mat.emissiveIntensity = dark ? ef.nightIntensity : ef.dayIntensity; });
+        const hh = Math.floor(h), mm = Math.floor((h - hh) * 60);
+        const phase = h < 5 ? 'Malam' : h < 11 ? 'Pagi' : h < 15 ? 'Siang' : h < 18 ? 'Sore' : h < 19 ? 'Senja' : 'Malam';
+        const txt = phase + ' ' + String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+        const badge = document.getElementById('status-badge');
+        if (badge && badge.textContent !== txt) badge.textContent = txt;
       }
 
       // =========================================================================
@@ -1474,7 +1654,8 @@
         document.getElementById('toggle-cutaway').addEventListener('click', () => { state.cutaway = !state.cutaway; applyVisibilityState(); });
         document.getElementById('toggle-xray').addEventListener('click', () => { state.xray = !state.xray; applyVisibilityState(); });
         document.getElementById('toggle-labels').addEventListener('click', () => { state.showLabels = !state.showLabels; applyVisibilityState(); });
-        document.getElementById('toggle-night').addEventListener('click', () => { state.nightMode = !state.nightMode; applyDayNightMode(); });
+        document.getElementById('toggle-night').addEventListener('click', () => { state.cycle24 = false; state.nightMode = !state.nightMode; applyDayNightMode(); applyVisibilityState(); });
+        document.getElementById('toggle-cycle').addEventListener('click', () => { state.cycle24 = !state.cycle24; if (state.cycle24) state.nightMode = false; applyVisibilityState(); });
 
         // MEP Toggles (auto-enable X-Ray when turned ON for instant clarity)
         document.getElementById('toggle-plumbing').addEventListener('click', () => {
@@ -1588,6 +1769,7 @@
           buildRoof();
           buildPlumbing();
           buildElectrical();
+          buildPeople();
 
           applyDayNightMode();
           setupUI();
@@ -1631,6 +1813,30 @@
           }
         }
 
+        // Animasi penghuni: istri mengaduk masakan, suami mengetik
+        const pt = now * 0.001;
+        for (let i = 0; i < peopleAnims.length; i++) {
+          const pp = peopleAnims[i];
+          if (pp.type === 'cook') {
+            pp.armR.rotation.x = 0.85 + Math.sin(pt * 2.4) * 0.20;
+            pp.armR.rotation.z = Math.cos(pt * 2.4) * 0.16;
+            pp.head.rotation.y = Math.sin(pt * 0.6) * 0.10;
+            pp.group.position.y = HOUSE.f1Y + Math.abs(Math.sin(pt * 2.4)) * 0.008;
+          } else if (pp.type === 'work') {
+            pp.armR.rotation.x = 0.78 + Math.sin(pt * 7.0) * 0.07;
+            pp.armL.rotation.x = 0.78 + Math.cos(pt * 7.0) * 0.07;
+            pp.head.rotation.x = 0.10 + Math.sin(pt * 0.9) * 0.035;
+          }
+        }
+        for (let i = 0; i < steamPuffs.length; i++) {
+          const s = steamPuffs[i], cyc = (pt * 0.22 + s.offset) % 1;
+          s.mesh.position.y = HOUSE.f1Y + 1.02 + cyc * 0.42;
+          s.mesh.position.x = -0.84 + Math.sin(pt * 1.5 + s.offset * 6.28) * 0.03;
+          s.mesh.material.opacity = 0.38 * (1 - cyc);
+          const sc = 0.7 + cyc * 0.9; s.mesh.scale.set(sc, sc, sc);
+        }
+
+        updateCycle24(dt);
         controls.update();
         renderer.render(scene, camera);
         updateLabels();

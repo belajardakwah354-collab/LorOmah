@@ -40,3 +40,10 @@ Cukup buka `index.html` di browser (butuh internet — Three.js & Tailwind dimua
 | Water Heater | Listrik 15–30 L di KM lantai 2 |
 
 > Catatan: visualisasi & perhitungan awal untuk perencanaan. Sebelum pembangunan, verifikasi ulang gambar kerja, beban listrik, dan instalasi dengan arsitek/tukang listrik & plumbing berlisensi setempat (standar PUIL/SNI).
+
+## Penyempurnaan v2 — atap, akses toren, penghuni & siklus 24 jam
+
+- **Bagian atas tidak berlubang lagi:** ditambah plafon rata Lt.2, infill depan/belakang, dan gable trapesium kiri-kanan mengikuti kemiringan atap (dulu dinding rata 6,20m sedangkan atap miring melayang di atasnya). Dek atap miring kini berlubang rapi di atas dak — tidak lagi menembus toren.
+- **Akses membersihkan toren:** tangga monyet baja di KM2 (Lt.2) naik ke manhole plafon 70×70 yang sejajar dengan manhole dak; tutup dak terbuka berengsel, dak diberi parapet + railing pengaman.
+- **Penghuni suami-istri beraktivitas:** istri memasak di dapur Lt.1 (tangan mengaduk, uap panci naik), suami bekerja di meja komputer baru di kamar Lt.2 (duduk mengetik, layar monitor menyala).
+- **Siklus 24 jam:** jam model berjalan terus (60 detik = 24 jam, indikator jam di badge status). Matahari terbit–terbenam bergerak, langit berubah warna, bintang muncul malam hari, lampu rumah menyala otomatis saat gelap. Bisa dimatikan lewat toggle "Siklus 24 Jam Siang–Malam"; toggle Siang/Malam manual menonaktifkan siklus.
