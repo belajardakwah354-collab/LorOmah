@@ -316,23 +316,24 @@
         const f1Front = new THREE.Group();
         // PINTU DEPAN di POJOK KIRI (x -2.90..-2.00) — koreksi Semut: kiri, bukan kanan
         addBox(f1Front, 0.10, H, T, MAT.wallExt, -2.95, Y0 + H / 2, 1.93, true);
-        addBox(f1Front, 0.90, H - 2.22, T, MAT.wallExt, -2.45, Y0 + 2.61, 1.93, true);
+        addBox(f1Front, 0.90, H - 2.20, T, MAT.wallExt, -2.45, Y0 + 2.60, 1.93, true);
         // Pintu depan HIDUP: engsel di kusen timur lubang, daun ke barat, membuka ke dalam
         const frontDoorPivot = new THREE.Group();
         frontDoorPivot.position.set(-2.00, Y0, 1.93);
         f1Front.add(frontDoorPivot);
-        addBox(frontDoorPivot, 0.82, 2.18, 0.055, MAT.teakWood, -0.41, 1.10, 0, true);
-        addBox(frontDoorPivot, 0.10, 0.03, 0.03, MAT.charcoalMetal, -0.74, 1.05, -0.05, false); // gagang
+        addBox(frontDoorPivot, 0.88, 2.18, 0.055, MAT.teakWood, -0.44, 1.10, 0, true);
+        addBox(frontDoorPivot, 0.10, 0.03, 0.03, MAT.charcoalMetal, -0.80, 1.05, -0.05, false); // gagang
         doorItems.push({ kind: 'swing', pivot: frontDoorPivot, center: [-2.45, 1.93], openAngle: -1.85, cur: 0, open: false });
         // Aksen batu pindah ke segmen solid bekas roster barat (x -1.47)
         addBox(f1Front, 0.96, H - 0.04, 0.04, MAT.wallStone, -1.47, Y0 + H / 2, 2.01, true);
+        addBox(f1Front, 0.08, H, T, MAT.wallExt, -1.96, Y0 + H / 2, 1.93, true); // pengisi kusen timur pintu (audit bolong: dulu slot 0,08 terbuka penuh)
         // Segmen solid di bekas lubang pintu/roster lama (x -1.92..-1.02)
         addBox(f1Front, 0.90, H, T, MAT.wallExt, -1.47, Y0 + H / 2, 1.93, true);
         // Dining Window
         addBox(f1Front, 0.26, H, T, MAT.wallExt, -0.89, Y0 + H / 2, 1.93, true);
         addBox(f1Front, 1.44, 0.65, T, MAT.wallExt, -0.04, Y0 + 0.325, 1.93, true);
         addBox(f1Front, 1.44, H - 2.22, T, MAT.wallExt, -0.04, Y0 + 2.61, 1.93, true);
-        addBox(f1Front, 1.40, 1.50, 0.02, MAT.glass, -0.04, Y0 + 1.435, 1.93, false);
+        addBox(f1Front, 1.48, 1.58, 0.02, MAT.glass, -0.04, Y0 + 1.46, 1.93, false); // diperbesar: tepi kaca masuk ke kusen, tidak ada celah keliling
         // Roster Beton Ruang Cuci (kembali ke posisi asal di timur)
         addBox(f1Front, 0.28, H, T, MAT.wallExt, 0.82, Y0 + H / 2, 1.93, true);
         addBox(f1Front, 1.80, 0.85, T, MAT.wallExt, 1.86, Y0 + 0.425, 1.93, true);
@@ -341,8 +342,8 @@
         addBox(f1Front, 1.80, 0.13, T, MAT.wallExt, 1.86, Y0 + 2.39, 1.93, true); // penutup slot di atas roster (audit bocor: celah tertutup)
         for (let r = 0; r < 6; r++) {
           for (let c = 0; c < 7; c++) {
-            addBox(f1Front, 0.22, 0.03, 0.12, MAT.rosterConcrete, 1.10 + c * 0.25, Y0 + 0.98 + r * 0.25, 1.93, false);
-            addBox(f1Front, 0.03, 0.22, 0.12, MAT.rosterConcrete, 1.10 + c * 0.25, Y0 + 0.98 + r * 0.25, 1.93, false);
+            addBox(f1Front, 0.22, 0.03, 0.12, MAT.rosterConcrete, 1.08 + c * 0.26, Y0 + 0.96 + r * 0.25, 1.93, false);
+            addBox(f1Front, 0.03, 0.22, 0.12, MAT.rosterConcrete, 1.08 + c * 0.26, Y0 + 0.96 + r * 0.25, 1.93, false);
           }
         }
         floor1Group.add(f1Front);
@@ -359,6 +360,7 @@
         addBox(km1DoorPivot, 0.74, 2.10, 0.05, MAT.teakWood, -0.37, 1.05, 0, true);
         addBox(km1DoorPivot, 0.03, 0.03, 0.10, MAT.charcoalMetal, -0.68, 1.05, -0.05, false);
         doorItems.push({ kind: 'swing', pivot: km1DoorPivot, center: [1.23, -0.10], openAngle: -1.80, cur: 0, open: false });
+        addBox(floor1Group, 0.74, H - 2.10, 0.11, MAT.wallInt, 1.23, Y0 + 2.55, -0.10, true); // ambang atas pintu KM 1 (audit bolong: dulu terbuka sampai plafon)
 
         // Staircase (Left x = -2.50)
         for (let i = 0; i < 14; i++) {
@@ -551,6 +553,7 @@
         addBox(km2DoorPivot, 0.05, 2.10, 0.78, MAT.teakWood, 0, 1.05, -0.39, true);
         addBox(km2DoorPivot, 0.10, 0.03, 0.03, MAT.charcoalMetal, -0.05, 1.05, -0.70, false);
         doorItems.push({ kind: 'swing', pivot: km2DoorPivot, center: [1.50, -0.91], openAngle: -1.80, cur: 0, open: false });
+        addBox(floor2Group, 0.11, H - 2.10, 0.80, MAT.wallInt, 1.50, Y0 + 2.50, -0.91, true); // ambang atas pintu KM 2 (audit bolong: dulu terbuka sampai plafon)
         addBox(floor2Group, 0.36, 0.40, 0.42, MAT.whiteCeramic, 1.85, Y0 + 0.22, -1.62, true);
         addBox(floor2Group, 0.02, 2.0, 0.72, MAT.glass, 2.18, Y0 + 1.03, -1.50, false);
         addBox(floor2Group, 0.56, 0.24, 0.34, MAT.teakWood, 2.32, Y0 + 0.72, -0.73, true);

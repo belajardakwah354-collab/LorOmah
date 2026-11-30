@@ -170,3 +170,14 @@ Cukup buka `index.html` di browser (butuh internet — Three.js & Tailwind dimua
 - Roster beton kembali ke posisi asal di timur (ventilasi ruang cuci); bekas lubang
   pintu kanan & roster barat v13 ditutup jadi dinding solid; aksen batu pindah ke
   segmen tengah-barat. Jalur penghuni ke teras & denah blueprint disesuaikan lagi.
+
+## v15 — Presisi: tidak ada yang bolong
+
+Audit celah keliling (dari screenshot close-up pintu Semut) — ditutup semua:
+- Slot vertikal 0,08 m di sisi timur lubang pintu depan (sisa geser v14) → strip kusen.
+- Daun pintu depan diperlebar 0,82 → 0,88 m (celah tepi tinggal 0,01 m, wajar).
+- Ambang atas pintu depan diturunkan (celah atas daun 0,04 → 0,02 m).
+- Kaca jendela tengah diperbesar sampai tepinya masuk kusen (dulu celah keliling 0,035 m).
+- Grid roster dirapatkan ke dinding bawah & tepi lubang (dulu celah 0,02–0,05 m).
+- **Bolong di atas pintu KM 1 & KM 2 ditutup ambang** (dulu lubang partisi terbuka
+  penuh sampai plafon karena tidak ada header di atas daun pintu).
