@@ -319,11 +319,11 @@
         addBox(f1Front, 0.90, H - 2.20, T, MAT.wallExt, -2.45, Y0 + 2.60, 1.93, true);
         // Pintu depan HIDUP: engsel di kusen timur lubang, daun ke barat, membuka ke dalam
         const frontDoorPivot = new THREE.Group();
-        frontDoorPivot.position.set(-2.00, Y0, 1.93);
+        frontDoorPivot.position.set(-2.00, Y0 + 0.015, 1.93);
         f1Front.add(frontDoorPivot);
         addBox(frontDoorPivot, 0.88, 2.18, 0.055, MAT.teakWood, -0.44, 1.10, 0, true);
         addBox(frontDoorPivot, 0.10, 0.03, 0.03, MAT.charcoalMetal, -0.80, 1.05, -0.05, false); // gagang
-        doorItems.push({ kind: 'swing', pivot: frontDoorPivot, center: [-2.45, 1.93], openAngle: -1.85, cur: 0, open: false });
+        doorItems.push({ kind: 'swing', pivot: frontDoorPivot, center: [-2.45, 1.93], openAngle: 1.85, cur: 0, open: false }); // membuka ke LUAR: audit tabrakan — ayunan ke dalam pasti menabrak anak tangga bawah (tangga mulai z 1,42, daun 0,88)
         // Aksen batu pindah ke segmen solid bekas roster barat (x -1.47)
         addBox(f1Front, 0.96, H - 0.04, 0.04, MAT.wallStone, -1.47, Y0 + H / 2, 2.01, true);
         addBox(f1Front, 0.08, H, T, MAT.wallExt, -1.96, Y0 + H / 2, 1.93, true); // pengisi kusen timur pintu (audit bolong: dulu slot 0,08 terbuka penuh)
@@ -355,9 +355,9 @@
         addBox(floor1Group, 1.32, H, 0.11, MAT.wallInt, 2.26, Y0 + H / 2, -0.10, true);
         // Pintu KM 1 HIDUP: engsel di x=1.60, membuka ke dalam KM
         const km1DoorPivot = new THREE.Group();
-        km1DoorPivot.position.set(1.60, Y0, -0.10);
+        km1DoorPivot.position.set(1.60, Y0 + 0.03, -0.10); // +0,03: daun tidak lagi menggesek ubin KM (audit tabrakan)
         floor1Group.add(km1DoorPivot);
-        addBox(km1DoorPivot, 0.74, 2.10, 0.05, MAT.teakWood, -0.37, 1.05, 0, true);
+        addBox(km1DoorPivot, 0.74, 2.06, 0.05, MAT.teakWood, -0.37, 1.03, 0, true);
         addBox(km1DoorPivot, 0.03, 0.03, 0.10, MAT.charcoalMetal, -0.68, 1.05, -0.05, false);
         doorItems.push({ kind: 'swing', pivot: km1DoorPivot, center: [1.23, -0.10], openAngle: -1.80, cur: 0, open: false });
         addBox(floor1Group, 0.74, H - 2.10, 0.11, MAT.wallInt, 1.23, Y0 + 2.55, -0.10, true); // ambang atas pintu KM 1 (audit bolong: dulu terbuka sampai plafon)
@@ -371,6 +371,9 @@
 
         // Dining Table + 4 Chairs
         addBox(floor1Group, 1.32, 0.048, 0.78, MAT.teakWood, -0.55, Y0 + 0.75, 0.98, true);
+        [[-1.10, 0.70], [0.00, 0.70], [-1.10, 1.26], [0.00, 1.26]].forEach(([lx, lz]) => {
+          addBox(floor1Group, 0.06, 0.726, 0.06, MAT.darkWood, lx, Y0 + 0.363, lz, false); // kaki meja (audit: daun meja dulu melayang tanpa kaki)
+        });
         [[-0.86, 0.48], [-0.24, 0.48], [-0.86, 1.48], [-0.24, 1.48]].forEach(([cx, cz]) => {
           addBox(floor1Group, 0.40, 0.46, 0.40, MAT.sofaFabric, cx, Y0 + 0.23, cz, true);
         });
@@ -382,7 +385,7 @@
         addBox(floor1Group, 2.08, 0.045, 0.60, MAT.marbleTop, -0.95, Y0 + 0.84, -1.57, true);
         addBox(floor1Group, 0.56, 0.82, 0.88, MAT.teakWood, -1.70, Y0 + 0.41, -0.86, true);
         addBox(floor1Group, 0.68, 0.03, 0.42, MAT.charcoalMetal, -0.84, Y0 + 0.88, -1.57, true);
-        addBox(floor1Group, 0.42, 0.02, 0.54, MAT.stainless, -1.69, Y0 + 0.86, -0.86, false);
+        addBox(floor1Group, 0.42, 0.02, 0.54, MAT.stainless, -1.69, Y0 + 0.83, -0.86, false);
         addBox(floor1Group, 0.62, 1.74, 0.60, MAT.stainless, 0.42, Y0 + 0.87, -1.54, true);
         addNightPointLight(floor1Group, 0xffe0b2, -0.65, Y0 + 2.45, -1.05, 1.0, 5.0);
 
@@ -392,7 +395,7 @@
 
         // KM 1: Toilet, Sink + LED Mirror, Glass Shower
         addBox(floor1Group, 0.38, 0.42, 0.44, MAT.whiteCeramic, 1.42, Y0 + 0.22, -1.58, true);
-        addBox(floor1Group, 0.34, 0.24, 0.48, MAT.teakWood, 1.02, Y0 + 0.72, -0.92, true);
+        addBox(floor1Group, 0.34, 0.24, 0.48, MAT.teakWood, 1.02, Y0 + 0.72, -1.00, true); // digeser ke utara: sudutnya dulu masuk lintasan ayun pintu KM 1
         addBox(floor1Group, 0.02, 2.0, 1.05, MAT.glass, 2.02, Y0 + 1.02, -1.32, false);
         const led1 = new THREE.TorusGeometry(0.24, 0.015, 8, 24); led1.rotateY(Math.PI / 2);
         createEmissiveGlow(floor1Group, led1, 0xe0f2fe, 0.87, Y0 + 1.40, -0.92, 0.4, 2.4);
@@ -478,27 +481,27 @@
           for (let i = 0; i < 5; i++) addBox(floor2Group, 3.14, 0.022, 0.13, MAT.teakWood, -1.35, Y0 + 0.012, 2.10 + i * 0.165, false);
           // Kursi santai (dudukan + senderan miring + kaki) menghadap depan
           function loungeChair(cx) {
-            addBox(floor2Group, 0.52, 0.07, 0.50, MAT.teakWood, cx, Y0 + 0.30, 2.30, true);
-            addBox(floor2Group, 0.52, 0.09, 0.44, MAT.cushionTeal, cx, Y0 + 0.36, 2.31, false);
+            addBox(floor2Group, 0.52, 0.07, 0.50, MAT.teakWood, cx, Y0 + 0.30, 2.54, true); // digeser +0,24 ke selatan (audit tabrakan)
+            addBox(floor2Group, 0.52, 0.09, 0.44, MAT.cushionTeal, cx, Y0 + 0.36, 2.55, false);
             // Senderan PRESISI: pangkalnya menempel di tepi belakang dudukan (z 2.07, setinggi dudukan),
             // miring ke BELAKANG 0.38 rad (dulu miring ke depan & pangkalnya melayang lepas dari dudukan)
             const back = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.58, 0.06), MAT.teakWood);
-            back.position.set(cx, Y0 + 0.61, 1.96); back.rotation.x = -0.38; back.castShadow = true; floor2Group.add(back);
+            back.position.set(cx, Y0 + 0.61, 2.20); back.rotation.x = -0.38; // puncak senderan kini z 2,06: bebas 0,06 dari muka tembok (dulu masuk ke dalam tembok) back.castShadow = true; floor2Group.add(back);
             const backPad = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.48, 0.05), MAT.cushionTeal);
-            backPad.position.set(cx, Y0 + 0.63, 2.01); backPad.rotation.x = -0.38; floor2Group.add(backPad);
+            backPad.position.set(cx, Y0 + 0.63, 2.25); backPad.rotation.x = -0.38; floor2Group.add(backPad);
             // Kaki menapak pas di atas decking (permukaan decking Y0+0.023) sampai ke bawah dudukan
-            addBox(floor2Group, 0.06, 0.27, 0.06, MAT.darkWood, cx - 0.21, Y0 + 0.155, 2.48, false);
-            addBox(floor2Group, 0.06, 0.27, 0.06, MAT.darkWood, cx + 0.21, Y0 + 0.155, 2.48, false);
-            addBox(floor2Group, 0.06, 0.27, 0.06, MAT.darkWood, cx - 0.21, Y0 + 0.155, 2.14, false);
-            addBox(floor2Group, 0.06, 0.27, 0.06, MAT.darkWood, cx + 0.21, Y0 + 0.155, 2.14, false);
+            addBox(floor2Group, 0.06, 0.27, 0.06, MAT.darkWood, cx - 0.21, Y0 + 0.155, 2.72, false);
+            addBox(floor2Group, 0.06, 0.27, 0.06, MAT.darkWood, cx + 0.21, Y0 + 0.155, 2.72, false);
+            addBox(floor2Group, 0.06, 0.27, 0.06, MAT.darkWood, cx - 0.21, Y0 + 0.155, 2.38, false);
+            addBox(floor2Group, 0.06, 0.27, 0.06, MAT.darkWood, cx + 0.21, Y0 + 0.155, 2.38, false);
           }
-          loungeChair(-2.42); loungeChair(-0.28);
+          loungeChair(-2.30); loungeChair(-0.30);
           // Meja kopi bundar di antara kursi + 2 cangkir
           const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.035, 20), MAT.teakWood);
-          tableTop.position.set(-1.85, Y0 + 0.44, 2.58); tableTop.castShadow = true; floor2Group.add(tableTop);
-          addBox(floor2Group, 0.05, 0.42, 0.05, MAT.darkWood, -1.85, Y0 + 0.21, 2.58, false);
+          tableTop.position.set(-1.30, Y0 + 0.44, 2.60); tableTop.castShadow = true; floor2Group.add(tableTop);
+          addBox(floor2Group, 0.05, 0.42, 0.05, MAT.darkWood, -1.30, Y0 + 0.21, 2.60, false);
           const mugMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
-          [[-1.95, 2.52], [-1.74, 2.63]].forEach(([mx, mz]) => {
+          [[-1.42, 2.54], [-1.19, 2.66]].forEach(([mx, mz]) => {
             const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.03, 0.07, 12), mugMat);
             mug.position.set(mx, Y0 + 0.495, mz); floor2Group.add(mug);
           });
@@ -513,7 +516,7 @@
             const c2 = new THREE.Mesh(new THREE.SphereGeometry(0.12 * s, 10, 8), leafMat);
             c2.position.set(px + 0.10 * s, Y0 + 0.02 + 0.28 * s, pz + 0.05 * s); floor2Group.add(c2);
           }
-          plant(-2.80, 2.62, 1.0); plant(0.10, 2.62, 1.0); plant(-2.80, 2.10, 0.75);
+          plant(-2.80, 2.62, 1.0); plant(0.12, 2.60, 1.0); plant(-2.80, 2.16, 0.75); // posisi audit: bebas dari kursi & tembok
           // Lampu gantung tali (string lights) di sepanjang depan balkon + cahaya malam hangat.
           // FIX NGAMBANG: palang kini DITOPANG 2 tiang dari lantai balkon di kedua ujungnya,
           // dan tiap bohlam punya tangkai gantung pendek dari palang (tidak lagi melayang).
@@ -535,7 +538,7 @@
         // Ruang Santai Keluarga (Sofa L, Coffee Table, TV + WPC)
         addBox(floor2Group, 0.68, 0.34, 1.65, MAT.sofaFabric, -1.62, Y0 + 0.21, 0.32, true);
         addBox(floor2Group, 0.65, 0.34, 0.62, MAT.sofaFabric, -0.96, Y0 + 0.21, 0.84, true);
-        addBox(floor2Group, 0.04, 0.72, 1.24, MAT.charcoalMetal, -0.10, Y0 + 1.28, 0.35, true);
+        addBox(floor2Group, 0.04, 0.72, 1.24, MAT.charcoalMetal, -0.075, Y0 + 1.28, 0.35, true); // rapat ke dinding partisi
         addNightPointLight(floor2Group, 0xffca80, -1.05, Y0 + 2.40, 0.25, 1.2, 6.0);
 
         // Kamar Tidur Utama (Queen Bed, Wardrobe, Nakas, TV)
@@ -549,13 +552,13 @@
         addBox(floor2Group, 1.36, 0.016, 1.36, MAT.bathTile, 2.18, Y0 + 0.016, -1.18, false);
         addBox(floor2Group, 1.44, H, 0.11, MAT.wallInt, 2.18, Y0 + H / 2, -0.50, true);
         addBox(floor2Group, 0.11, H, 0.60, MAT.wallInt, 1.50, Y0 + H / 2, -1.60, true);
-        // Pintu KM 2 HIDUP: engsel di ujung dinding z=-0.50, membuka ke dalam KM
+        // Pintu KM 2 HIDUP: engsel di ujung dinding z=-0.50, membuka ke LUAR ke ruang keluarga (audit tabrakan: ayunan ke dalam menabrak wastafel KM 2)
         const km2DoorPivot = new THREE.Group();
-        km2DoorPivot.position.set(1.50, Y0, -0.52);
+        km2DoorPivot.position.set(1.50, Y0 + 0.03, -0.52);
         floor2Group.add(km2DoorPivot);
-        addBox(km2DoorPivot, 0.05, 2.10, 0.78, MAT.teakWood, 0, 1.05, -0.39, true);
+        addBox(km2DoorPivot, 0.05, 2.06, 0.78, MAT.teakWood, 0, 1.03, -0.39, true);
         addBox(km2DoorPivot, 0.10, 0.03, 0.03, MAT.charcoalMetal, -0.05, 1.05, -0.70, false);
-        doorItems.push({ kind: 'swing', pivot: km2DoorPivot, center: [1.50, -0.91], openAngle: -1.80, cur: 0, open: false });
+        doorItems.push({ kind: 'swing', pivot: km2DoorPivot, center: [1.50, -0.91], openAngle: 1.80, cur: 0, open: false });
         addBox(floor2Group, 0.11, H - 2.10, 0.80, MAT.wallInt, 1.50, Y0 + 2.50, -0.91, true); // ambang atas pintu KM 2 (audit bolong: dulu terbuka sampai plafon)
         addBox(floor2Group, 0.36, 0.40, 0.42, MAT.whiteCeramic, 1.85, Y0 + 0.22, -1.62, true);
         addBox(floor2Group, 0.02, 2.0, 0.72, MAT.glass, 2.18, Y0 + 1.03, -1.50, false);
@@ -568,9 +571,9 @@
         addBox(floor2Group, 0.55, 0.05, 1.10, MAT.teakWood, 0.42, Y0 + 0.74, -0.05, true);   // daun meja
         addBox(floor2Group, 0.50, 0.72, 0.05, MAT.darkWood, 0.42, Y0 + 0.37, -0.55, true);
         addBox(floor2Group, 0.50, 0.72, 0.05, MAT.darkWood, 0.42, Y0 + 0.37, 0.45, true);
-        const monitor = addBox(floor2Group, 0.04, 0.34, 0.52, MAT.charcoalMetal, 0.22, Y0 + 0.98, -0.05, false);
+        const monitor = addBox(floor2Group, 0.04, 0.34, 0.52, MAT.charcoalMetal, 0.22, Y0 + 0.935, -0.05, false); // diturunkan menapak di daun meja (audit: dulu melayang)
         const screenMat = new THREE.MeshStandardMaterial({ color: 0x93c5fd, emissive: 0x3b82f6, emissiveIntensity: 0.9, roughness: 0.3 });
-        addBox(floor2Group, 0.015, 0.30, 0.48, screenMat, 0.245, Y0 + 0.98, -0.05, false);   // layar menyala
+        addBox(floor2Group, 0.015, 0.30, 0.48, screenMat, 0.245, Y0 + 0.935, -0.05, false);   // layar menyala
         addBox(floor2Group, 0.16, 0.02, 0.42, MAT.charcoalMetal, 0.48, Y0 + 0.78, -0.05, false); // keyboard
         addBox(floor2Group, 0.42, 0.30, 0.42, MAT.cushionTeal, 0.78, Y0 + 0.29, -0.05, true);     // kursi (dudukan+senderan diisi figur)
         addBox(floor2Group, 0.05, 0.48, 0.42, MAT.cushionTeal, 0.97, Y0 + 0.48, -0.05, true);
@@ -773,7 +776,7 @@
         // Vent pipe on Septic Tank
         addPipeRun(gLimbah, [[-1.45, -0.20, 2.85], [-1.45, 0.45, 2.85]], 0.022, MAT.pipeLimbah, 0xfdba74, 'plumb', 'limbah', 0.15, 1);
         // Vent Stack utama 2" dari shaft kloset naik menembus atap (anti-siphon & anti-bau)
-        addPipeRun(gLimbah, [[2.56, 3.22, -1.60], [2.56, 7.05, -1.60]], 0.028, MAT.pipeLimbah, 0xfdba74, 'plumb', 'limbah', 0.12, 1);
+        addPipeRun(gLimbah, [[2.56, 3.22, -1.60], [2.56, 6.10, -1.60], [1.95, 6.10, -1.85], [1.95, 7.05, -1.85]], 0.028, MAT.pipeLimbah, 0xfdba74, 'plumb', 'limbah', 0.12, 1); // audit tabrakan: jalur lurus lama menembus badan toren — kini belok di rongga plafon & keluar di (1.95,-1.85), bebas 0,26 dari toren
         // Bak Kontrol grey/black water di halaman depan-tengah
         addBox(gLimbah, 0.42, 0.32, 0.42, new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.6 }), 0.0, -0.28, 1.55, false);
 
@@ -792,7 +795,7 @@
         // MEP Plumbing 3D Labels
         registerLabel('Toren Air 750L', new THREE.Vector3(2.45, 7.65, -1.30), 'room', 'plumbing', '#00b4d8');
         registerLabel('Bio Septic Tank', new THREE.Vector3(-1.85, -0.05, 2.95), 'room', 'plumbing', '#a45a2a');
-        registerLabel('Vent Stack 2"', new THREE.Vector3(2.56, 7.25, -1.60), 'room', 'plumbing', '#e11d48');
+        registerLabel('Vent Stack 2"', new THREE.Vector3(1.95, 7.25, -1.85), 'room', 'plumbing', '#e11d48');
         registerLabel('Bak Kontrol', new THREE.Vector3(0.0, 0.05, 1.55), 'room', 'plumbing', '#475569');
         registerLabel('Sumur Resapan', new THREE.Vector3(1.85, -0.05, 2.95), 'room', 'plumbing', '#2ec4b6');
         registerLabel('Grease Trap', new THREE.Vector3(-1.70, 0.15, -1.55), 'room', 'plumbing', '#2ec4b6');
@@ -813,15 +816,15 @@
         });
 
         // Main Devices (always visible when electricalGroup is active)
-        // 1. KWh Meter PLN (2200 VA) di dinding fasad depan-kiri (x: -2.42, y: 1.75, z: +2.06)
-        addBox(electricalGroup, 0.26, 0.34, 0.12, new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.3 }), -2.42, 1.75, 2.06, true);
+        // 1. KWh Meter PLN (2200 VA) di dinding SAMPING BARAT (audit tabrakan: posisi lama di fasad menutupi daun pintu depan pojok kiri)
+        addBox(electricalGroup, 0.12, 0.34, 0.26, new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.3 }), -3.03, 1.75, 1.65, true);
         // Grounding Rod (Hijau) tertanam di tanah depan-kiri
-        addPipeRun(electricalGroup, [[-2.42, 1.58, 2.06], [-2.42, -0.95, 2.15]], 0.022, MAT.wireGround, 0x86efac, 'elec', 'penerangan', 0.2, 2);
+        addPipeRun(electricalGroup, [[-3.03, 1.58, 1.65], [-3.03, -0.95, 1.75]], 0.022, MAT.wireGround, 0x86efac, 'elec', 'penerangan', 0.2, 2);
 
         // 2. Box MCB Utama di dinding dalam dekat tangga Lantai 1 (x: -2.82, y: 1.85, z: +1.65)
         addBox(electricalGroup, 0.10, 0.36, 0.28, new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.3 }), -2.82, 1.85, 1.65, true);
         // Main Feeder KWh -> MCB
-        addPipeRun(electricalGroup, [[-2.42, 1.75, 2.02], [-2.82, 1.85, 1.65]], 0.028, MAT.wirePenerangan, 0xffffff, 'elec', 'penerangan', 0.4, 2);
+        addPipeRun(electricalGroup, [[-2.97, 1.75, 1.65], [-2.82, 1.85, 1.65]], 0.028, MAT.wirePenerangan, 0xffffff, 'elec', 'penerangan', 0.4, 2);
 
         // (Semut 2026-12-01: rumah ini TANPA AC — unit indoor/outdoor & grup AC dihapus, panel jadi 6 grup)
 
@@ -850,9 +853,9 @@
         addPipeRun(gKhusus, [[-2.82, 5.82, -1.80], [2.80, 6.48, -0.72]], 0.022, MAT.wireKhusus, 0xf0abfc, 'elec', 'khusus', 0.30, 2);
 
         // MEP Electrical 3D Labels
-        registerLabel('KWh Meter 2200VA', new THREE.Vector3(-2.42, 2.15, 2.15), 'room', 'electrical', '#f59e0b');
+        registerLabel('KWh Meter 2200VA', new THREE.Vector3(-3.03, 2.15, 1.75), 'room', 'electrical', '#f59e0b');
         registerLabel('Box MCB (6 Grup)', new THREE.Vector3(-2.70, 2.25, 1.65), 'room', 'electrical', '#0ea5e9');
-        registerLabel('Grounding Rod', new THREE.Vector3(-2.42, -0.25, 2.25), 'room', 'electrical', '#22c55e');
+        registerLabel('Grounding Rod', new THREE.Vector3(-3.03, -0.25, 1.85), 'room', 'electrical', '#22c55e');
       }
 
       // =========================================================================

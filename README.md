@@ -198,3 +198,27 @@ Audit celah keliling (dari screenshot close-up pintu Semut) — ditutup semua:
   menempel rata di muka senderan.
 - Kaki kursi kini menapak pas di permukaan decking (dulu tenggelam 0,023 m);
   pot tanaman ikut diangkat menapak pas.
+
+## v18 — Audit tabrakan menyeluruh (dari awal) + perbaikan
+
+Dihitung ulang dari kode, semua perabot/fixture/ayunan pintu/titik berdiri:
+
+**Tabrakan — diperbaiki:**
+- Senderan kursi balkon masuk ke tembok/pintu kaca → set kursi digeser +0,24 ke
+  selatan, meja kopi ke tengah celah baru, pot digeser dari kursi & tembok.
+- Pintu depan: ayunan ke dalam PASTI menabrak anak tangga bawah (tangga mulai
+  z 1,42, daun 0,88) → kini membuka ke LUAR ke teras; poros naik 0,015 agar daun
+  tidak menggesek dek teras.
+- KWh meter di fasad menutupi daun pintu depan baru → pindah ke dinding samping
+  barat (feeder, grounding & label mengikuti).
+- Pintu KM 2: ayunan ke dalam menabrak wastafel → kini membuka ke luar ke ruang
+  keluarga (lintasan bersih dari kursi meja kerja & lemari).
+- Wastafel KM 1: sudutnya masuk lintasan ayun pintu KM 1 → digeser ke utara.
+- Daun pintu KM 1 & KM 2 menggesek ubin KM → poros naik 0,03, daun 2,06.
+- Vent stack menembus badan toren → belok di rongga plafon, keluar di (1,95,−1,85).
+- Melayang: daun meja makan (kini berkaki 4), monitor meja kerja, sink dapur,
+  TV ruang keluarga — semua kini menapak/rapat.
+
+**Lolos audit (tidak diubah):** dapur L & kulkas, mesin cuci & kabinet laundry,
+kloset & bilik shower KM 1/2, sofa L & TV kamar, kasur & lemari, tangga monyet &
+manhole, toren & booster di dak, meja kopi & titik ngopi penghuni, panel geser balkon.
