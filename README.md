@@ -116,3 +116,12 @@ Cukup buka `index.html` di browser (butuh internet — Three.js & Tailwind dimua
 - **Label Suami/Istri kini mengikuti figurnya** ke mana pun (naik-turun tangga, pindah
   lantai, rebahan di kasur) dan teksnya hidup sesuai aktivitas: "Istri — Masak",
   "Suami — Jalan", "Istri — Tidur", dst.
+
+## v10 — Pintu membuka & menutup
+
+- 4 pintu hidup, membuka otomatis saat penghuni mendekat (radius 1,15 m) dan menutup
+  halus setelah lewat: **pintu depan** (ayun ke dalam, engsel + gagang baru), **pintu balkon**
+  (kaca geser: panel timur bergeser menumpuk panel tetap), **pintu KM 1** dan **pintu KM 2**
+  (daun baru di celah partisi, ayun ke dalam KM).
+- Bunyi klik SFX kini dipicu perubahan status pintu yang sebenarnya (buka & tutup),
+  menggantikan klik waypoint lama.

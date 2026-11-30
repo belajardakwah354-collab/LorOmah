@@ -42,6 +42,7 @@
       const labelItems = [];
       const flowParticles = []; // { mesh, curve, speed, offset, groupKey, category }
       let peopleSys = null; // sistem penghuni dari js/people.js (dibuat saat init)
+      const doorItems = []; // pintu hidup: diisi builder lantai, digerakkan updateDoors
       const steamPuffs = [];
 
       const camAnim = {
@@ -317,7 +318,13 @@
         addBox(f1Front, 0.96, H - 0.04, 0.04, MAT.wallStone, -2.42, Y0 + H / 2, 2.01, true);
         // Door
         addBox(f1Front, 0.90, H - 2.22, T, MAT.wallExt, -1.47, Y0 + 2.61, 1.93, true);
-        addBox(f1Front, 0.82, 2.18, 0.055, MAT.teakWood, -1.47, Y0 + 1.10, 1.93, true);
+        // Pintu depan HIDUP: engsel di tepi barat lubang pintu, membuka ke dalam
+        const frontDoorPivot = new THREE.Group();
+        frontDoorPivot.position.set(-1.92, Y0, 1.93);
+        f1Front.add(frontDoorPivot);
+        addBox(frontDoorPivot, 0.82, 2.18, 0.055, MAT.teakWood, 0.41, 1.10, 0, true);
+        addBox(frontDoorPivot, 0.10, 0.03, 0.03, MAT.charcoalMetal, 0.74, 1.05, -0.05, false); // gagang
+        doorItems.push({ kind: 'swing', pivot: frontDoorPivot, center: [-1.47, 1.93], openAngle: 1.85, cur: 0, open: false });
         // Dining Window
         addBox(f1Front, 0.26, H, T, MAT.wallExt, -0.89, Y0 + H / 2, 1.93, true);
         addBox(f1Front, 1.44, 0.65, T, MAT.wallExt, -0.04, Y0 + 0.325, 1.93, true);
@@ -342,6 +349,13 @@
         addBox(floor1Group, 0.11, H, 1.55, MAT.wallInt, 0.80, Y0 + H / 2, -1.125, true);
         addBox(floor1Group, 0.11, H, 1.48, MAT.wallInt, 0.80, Y0 + H / 2, 1.19, true);
         addBox(floor1Group, 1.32, H, 0.11, MAT.wallInt, 2.26, Y0 + H / 2, -0.10, true);
+        // Pintu KM 1 HIDUP: engsel di x=1.60, membuka ke dalam KM
+        const km1DoorPivot = new THREE.Group();
+        km1DoorPivot.position.set(1.60, Y0, -0.10);
+        floor1Group.add(km1DoorPivot);
+        addBox(km1DoorPivot, 0.74, 2.10, 0.05, MAT.teakWood, -0.37, 1.05, 0, true);
+        addBox(km1DoorPivot, 0.03, 0.03, 0.10, MAT.charcoalMetal, -0.68, 1.05, -0.05, false);
+        doorItems.push({ kind: 'swing', pivot: km1DoorPivot, center: [1.23, -0.10], openAngle: -1.80, cur: 0, open: false });
 
         // Staircase (Left x = -2.50)
         for (let i = 0; i < 14; i++) {
@@ -425,7 +439,10 @@
         const f2Front = new THREE.Group();
         addBox(f2Front, 0.50, H, T, MAT.wallExt, -2.61, Y0 + H / 2, 1.93, true);
         for (let i = 0; i < 4; i++) addBox(f2Front, 0.045, 2.8, 0.07, MAT.teakWood, -2.82 + i * 0.12, Y0 + H / 2, 2.02, true);
-        addBox(f2Front, 2.14, 2.22, 0.02, MAT.glass, -1.27, Y0 + 1.13, 1.93, false);
+        addBox(f2Front, 1.07, 2.22, 0.02, MAT.glass, -1.805, Y0 + 1.13, 1.93, false); // panel kaca tetap (barat)
+        const balconyLeaf = addBox(f2Front, 1.07, 2.22, 0.03, MAT.glass, -0.735, Y0 + 1.13, 1.96, false); // panel GESER (timur)
+        addBox(f2Front, 0.04, 2.22, 0.045, MAT.charcoalMetal, -0.22, Y0 + 1.13, 1.96, false); // rel tepi panel geser
+        doorItems.push({ kind: 'slide', mesh: balconyLeaf, center: [-1.27, 1.93], closedX: -0.735, openX: -1.70, cur: -0.735, open: false });
         addBox(f2Front, 2.18, H - 2.28, T, MAT.wallExt, -1.27, Y0 + 2.59, 1.93, true);
         addBox(f2Front, 0.60, H, T, MAT.wallExt, 0.12, Y0 + H / 2, 1.93, true);
         addBox(f2Front, 2.04, 0.72, T, MAT.wallExt, 1.44, Y0 + 0.36, 1.93, true);
@@ -518,6 +535,13 @@
         addBox(floor2Group, 1.36, 0.016, 1.36, MAT.bathTile, 2.18, Y0 + 0.016, -1.18, false);
         addBox(floor2Group, 1.44, H, 0.11, MAT.wallInt, 2.18, Y0 + H / 2, -0.50, true);
         addBox(floor2Group, 0.11, H, 0.60, MAT.wallInt, 1.50, Y0 + H / 2, -1.60, true);
+        // Pintu KM 2 HIDUP: engsel di ujung dinding z=-0.50, membuka ke dalam KM
+        const km2DoorPivot = new THREE.Group();
+        km2DoorPivot.position.set(1.50, Y0, -0.52);
+        floor2Group.add(km2DoorPivot);
+        addBox(km2DoorPivot, 0.05, 2.10, 0.78, MAT.teakWood, 0, 1.05, -0.39, true);
+        addBox(km2DoorPivot, 0.10, 0.03, 0.03, MAT.charcoalMetal, -0.05, 1.05, -0.70, false);
+        doorItems.push({ kind: 'swing', pivot: km2DoorPivot, center: [1.50, -0.91], openAngle: -1.80, cur: 0, open: false });
         addBox(floor2Group, 0.36, 0.40, 0.42, MAT.whiteCeramic, 1.85, Y0 + 0.22, -1.62, true);
         addBox(floor2Group, 0.02, 2.0, 0.72, MAT.glass, 2.18, Y0 + 1.03, -1.50, false);
         addBox(floor2Group, 0.56, 0.24, 0.34, MAT.teakWood, 2.32, Y0 + 0.72, -0.73, true);
@@ -843,6 +867,27 @@
         if (text && item.lastText !== text) { item.lastText = text; item.el.children[1].textContent = text; }
       }
 
+      // Pintu hidup: membuka bila ada penghuni dalam radius 1.15 m (bidang XZ), menutup setelahnya.
+      // Mengembalikan jumlah pintu yang berubah status (untuk bunyi klik di people.js).
+      function updateDoors(dt, positions) {
+        let flips = 0;
+        for (const d of doorItems) {
+          let near = false;
+          for (const p of positions) {
+            const dx = p.x - d.center[0], dz = p.z - d.center[1];
+            if (dx * dx + dz * dz < 1.15 * 1.15) { near = true; break; }
+          }
+          if (near !== d.open) { d.open = near; flips++; }
+          const target = d.kind === 'swing' ? (d.open ? d.openAngle : 0) : (d.open ? d.openX : d.closedX);
+          const diff = target - d.cur;
+          if (Math.abs(diff) > 0.001) {
+            d.cur += diff * Math.min(1, dt * 5.5);
+            if (d.kind === 'swing') d.pivot.rotation.y = d.cur; else d.mesh.position.x = d.cur;
+          }
+        }
+        return flips;
+      }
+
       const tempProj = new THREE.Vector3();
       function updateLabels() {
         const w = window.innerWidth, h = window.innerHeight;
@@ -1160,7 +1205,7 @@
           buildRoof();
           buildPlumbing();
           buildElectrical();
-          peopleSys = window.LorOmahPeople.create({ THREE, addBox, MAT, HOUSE, scene, registerLabel, steamPuffs, sfx: window.LorOmahSFX, personLabel: { register: registerFollowLabel, update: updateFollowLabel } });
+          peopleSys = window.LorOmahPeople.create({ THREE, addBox, MAT, HOUSE, scene, registerLabel, steamPuffs, sfx: window.LorOmahSFX, personLabel: { register: registerFollowLabel, update: updateFollowLabel }, doors: { update: updateDoors } });
           peopleSys.buildPeople(state.cycleHour);
 
           applyDayNightMode();

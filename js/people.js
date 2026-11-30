@@ -16,6 +16,7 @@ window.LorOmahPeople = (function () {
     const scene = env.scene, registerLabel = env.registerLabel, steamPuffs = env.steamPuffs;
     const sfx = env.sfx || null;
     const personLabel = env.personLabel || null;
+    const doors = env.doors || null;
     const ACT_LABELS = { sleep: 'Tidur', wash: 'Di Kamar Mandi', shower: 'Mandi', cook: 'Masak', eat: 'Makan', work: 'Kerja', fold: 'Lipat Baju', relax: 'Santai', sit: 'Nonton TV', water: 'Siram Tanaman', serve: 'Siapkan Meja' };
     const labelPos = new THREE.Vector3();
     const F1 = HOUSE.f1Y, F2 = HOUSE.f2Y;
@@ -303,7 +304,6 @@ window.LorOmahPeople = (function () {
           if (Math.abs(dx) + Math.abs(dz) > 0.01) turnToward(pp, faceAngle(dx, dz), dt);
           if (dist <= Math.max(sp, 0.02)) {
             pos.set(tgt[0], tgt[1], tgt[2]); sys.queue.shift();
-            if (sfx && tgt[3] === 'door') sfx.doorClick();
             if (!sys.queue.length) arrive(sys);
           } else {
             pos.x += dx / dist * sp; pos.y += dy / dist * sp; pos.z += dz / dist * sp;
@@ -335,6 +335,11 @@ window.LorOmahPeople = (function () {
           else if (s2.actNow === 'sit' && (s2.placeKey === 'sofaW' || s2.placeKey === 'sofaH')) st.tv = true;
         }
         sfx.update(st);
+      }
+      // Pintu hidup: gerakkan semua pintu mengikuti kedekatan penghuni; bunyi klik saat status berubah
+      if (doors) {
+        const flips = doors.update(dt, systems.map((s4) => s4.pp.group.position));
+        if (flips > 0 && sfx) sfx.doorClick();
       }
       // Label mengikuti figur: posisi di atas kepala + teks aktivitas terkini
       if (personLabel) {
