@@ -328,6 +328,7 @@
         addBox(f1Front, 1.80, 0.85, T, MAT.wallExt, 1.86, Y0 + 0.425, 1.93, true);
         addBox(f1Front, 1.80, H - 2.45, T, MAT.wallExt, 1.86, Y0 + 2.725, 1.93, true);
         addBox(f1Front, 0.18, H, T, MAT.wallExt, 2.85, Y0 + H / 2, 1.93, true);
+        addBox(f1Front, 1.80, 0.13, T, MAT.wallExt, 1.86, Y0 + 2.39, 1.93, true); // penutup slot di atas roster (audit bocor: dulu celah 0.11 terbuka)
         for (let r = 0; r < 6; r++) {
           for (let c = 0; c < 7; c++) {
             addBox(f1Front, 0.22, 0.03, 0.12, MAT.rosterConcrete, 1.10 + c * 0.25, Y0 + 0.98 + r * 0.25, 1.93, false);
@@ -600,11 +601,11 @@
           function make(sign) {
             const s = new THREE.Shape();
             if (sign > 0) { // sisi timur x=+2.93, sumbu bentuk = -Z dunia
-              s.moveTo(-2, baseY); s.lineTo(2, baseY); s.lineTo(2, baseY + 0.06); s.lineTo(-2, baseY + 0.91); s.closePath();
+              s.moveTo(-2, baseY); s.lineTo(2, baseY); s.lineTo(2, baseY + 0.14); s.lineTo(-2, baseY + 0.91); s.closePath();
               const m = new THREE.Mesh(new THREE.ShapeGeometry(s), matSide);
               m.rotation.y = Math.PI / 2; m.position.x = 2.93; m.castShadow = true; roofGroup.add(m);
             } else {        // sisi barat x=-2.93, sumbu bentuk = +Z dunia
-              s.moveTo(-2, baseY); s.lineTo(2, baseY); s.lineTo(2, baseY + 0.91); s.lineTo(-2, baseY + 0.06); s.closePath();
+              s.moveTo(-2, baseY); s.lineTo(2, baseY); s.lineTo(2, baseY + 0.91); s.lineTo(-2, baseY + 0.14); s.closePath();
               const m = new THREE.Mesh(new THREE.ShapeGeometry(s), matSide);
               m.rotation.y = -Math.PI / 2; m.position.x = -2.93; m.castShadow = true; roofGroup.add(m);
             }
@@ -667,6 +668,13 @@
         // Cabang KM 2 (Shower, Kloset, Wastafel, Water Heater)
         addPipeRun(gBersih, [[2.76, 4.35, -1.78], [1.85, 4.35, -1.78], [1.85, 3.70, -1.65]], 0.024, MAT.pipeBersih, 0x7dd3fc, 'plumb', 'bersih', 0.25, 2);
         addPipeRun(gBersih, [[2.76, 4.10, -1.78], [2.76, 4.10, -0.68], [2.32, 4.10, -0.68]], 0.024, MAT.pipeBersih, 0x7dd3fc, 'plumb', 'bersih', 0.25, 2);
+        // Cabang suplai Water Heater (AUDIT BOCOR: dulu WH cuma punya pipa keluar, tidak ada air bersih masuk)
+        addPipeRun(gBersih, [[2.76, 5.35, -1.78], [2.23, 5.35, -1.78]], 0.022, MAT.pipeBersih, 0x7dd3fc, 'plumb', 'bersih', 0.2, 1);
+        // Cabang titik air KM 1: shower, kloset, wastafel (dulu downcomer lewat saja tanpa cabang)
+        addPipeRun(gBersih, [[2.76, 1.05, -1.78], [2.12, 1.05, -1.60], [1.45, 0.95, -1.58]], 0.024, MAT.pipeBersih, 0x7dd3fc, 'plumb', 'bersih', 0.25, 2);
+        addPipeRun(gBersih, [[2.12, 1.05, -1.60], [1.05, 1.00, -0.95]], 0.020, MAT.pipeBersih, 0x7dd3fc, 'plumb', 'bersih', 0.2, 1);
+        // Pipa overflow toren -> buang ke dak (dulu tidak ada: toren luber = bocor ke mana-mana)
+        addPipeRun(gBersih, [[2.55, 7.22, -1.08], [2.95, 7.22, -0.55], [2.95, 6.44, -0.55]], 0.020, MAT.pipeBersih, 0x7dd3fc, 'plumb', 'bersih', 0.15, 1);
         // Cabang KM 1 -> Ruang Cuci (Mesin Cuci)
         addPipeRun(gBersih, [[2.76, 1.05, -1.78], [2.76, 1.05, 0.92], [2.58, 0.95, 0.92]], 0.026, MAT.pipeBersih, 0x7dd3fc, 'plumb', 'bersih', 0.28, 3);
         // Cabang KM 1 -> Dapur (Kitchen Sink dinding belakang)
@@ -699,11 +707,11 @@
         gKotor.add(resapan);
 
         // Pipe: KM 2 floor drain -> Shaft -> KM 1 -> Sumur Resapan
-        addPipeRun(gKotor, [[2.35, 3.25, -1.45], [2.68, 3.25, -1.72], [2.68, -0.25, -1.72], [1.85, -0.45, 2.85]], 0.042, MAT.pipeKotor, 0x99f6e4, 'plumb', 'kotor', 0.30, 4);
+        addPipeRun(gKotor, [[2.35, 3.25, -1.45], [2.68, 3.25, -1.72], [2.68, -0.25, -1.72], [2.30, -0.32, 1.55], [0.0, -0.28, 1.55], [1.85, -0.45, 2.85]], 0.042, MAT.pipeKotor, 0x99f6e4, 'plumb', 'kotor', 0.30, 4); // AUDIT: kini lewat Bak Kontrol
         // Pipe: Kitchen Sink -> Grease Trap -> gabung ke Sumur Resapan
-        addPipeRun(gKotor, [[-1.69, 0.85, -0.86], [-1.70, -0.22, -1.55], [1.85, -0.45, 2.85]], 0.038, MAT.pipeKotor, 0x99f6e4, 'plumb', 'kotor', 0.26, 3);
+        addPipeRun(gKotor, [[-1.69, 0.85, -0.86], [-1.70, -0.22, -1.55], [-0.90, -0.30, 1.55], [0.0, -0.28, 1.55], [1.85, -0.45, 2.85]], 0.038, MAT.pipeKotor, 0x99f6e4, 'plumb', 'kotor', 0.26, 3); // AUDIT: grease trap -> Bak Kontrol -> resapan
         // Pipe: Mesin Cuci -> Sumur Resapan
-        addPipeRun(gKotor, [[2.54, 0.20, 0.92], [1.85, -0.35, 2.85]], 0.035, MAT.pipeKotor, 0x99f6e4, 'plumb', 'kotor', 0.26, 2);
+        addPipeRun(gKotor, [[2.54, 0.20, 0.92], [1.20, -0.20, 1.35], [0.0, -0.28, 1.55], [1.85, -0.45, 2.85]], 0.035, MAT.pipeKotor, 0x99f6e4, 'plumb', 'kotor', 0.26, 2); // AUDIT: kini lewat Bak Kontrol
 
         // --- 4. AIR LIMBAH / BLACK WATER (Cokelat Tua #a45a2a) ---
         const gLimbah = plumbGroups.limbah;

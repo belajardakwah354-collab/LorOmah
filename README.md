@@ -84,3 +84,15 @@ Cukup buka `index.html` di browser (butuh internet — Three.js & Tailwind dimua
 - **Perbatasan Lt.1–Lt.2 dirapikan:** lis fascia kayu gelap keliling tepi slab (timur, belakang,
   barat, depan, dan keliling balkon) menutup sambungan dinding–slab; tepi void tangga diberi
   lis juga supaya bukaannya terlihat jadi, bukan potongan slab mentah.
+
+## v7 — Audit bocor menyeluruh
+
+- **Water Heater tidak punya suplai air bersih** (cuma pipa keluar) → ditambah cabang dari shaft.
+- **Titik air KM 1** (shower, kloset, wastafel) tidak bercabang dari downcomer → ditambah 2 cabang.
+- **Toren tidak punya overflow** → ditambah pipa luber dari bibir toren turun ke dak.
+- **Bak Kontrol cuma pajangan:** tidak ada pipa grey water yang lewat → ketiga jalur air kotor
+  (KM, dapur via grease trap, mesin cuci) kini dirutekan lewat Bak Kontrol sebelum Sumur Resapan.
+- **Celah geometri:** slot 0.11 di atas roster beton Lt.1 ditutup strip dinding; tinggi tepi
+  belakang gable disamakan dengan infill belakang (0.06 → 0.14) supaya sudut atap belakang rapat.
+- Sisanya lolos audit: dinding & sudut rapat, atap/dak/plafon tertutup, talang di sisi rendah
+  atap (belakang), vent stack menembus di area dak terbuka, septic jauh dari resapan.
